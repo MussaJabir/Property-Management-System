@@ -24,21 +24,36 @@ use Throwable;
  */
 class Sms
 {
-    public function __construct(private readonly NextSmsClient $api) {}
+    public function __construct(
+        private readonly NextSmsClient $api,
+        private readonly SmsAllowance $allowance,
+    ) {}
 
     public function platform(string $to, string $text, string $purpose): bool
     {
-        return $this->deliver(null, (string) config('services.nextsms.platform_sender'), $to, $text, $purpose);
+        $message = $this->deliver(null, (string) config('services.nextsms.platform_sender'), $to, $text, $purpose);
+
+        return $message !== null && $message->status !== SmsMessage::STATUS_REJECTED;
     }
 
     public function forClient(Client $client, string $to, string $text, string $purpose): bool
     {
         $sender = $this->senderFor($client);
-        if ($sender === null) {
+        if ($sender === null || ! $this->allowance->canSend($client, SmsAllowance::partsFor($text))) {
             return false;
         }
 
-        return $this->deliver((string) $client->getKey(), $sender, $to, $text, $purpose);
+        $usedBefore = $this->allowance->usedThisMonth($client);
+        $message = $this->deliver((string) $client->getKey(), $sender, $to, $text, $purpose);
+        if ($message === null || $message->status === SmsMessage::STATUS_REJECTED) {
+            return false;
+        }
+
+        if (! $message->is_test) {
+            $this->allowance->recordSent($client, $message->parts, $usedBefore);
+        }
+
+        return true;
     }
 
     /** The client's approved sender name, or null while it has none. */
@@ -47,11 +62,11 @@ class Sms
         return SmsSenderName::currentFor((string) $client->getKey());
     }
 
-    private function deliver(?string $tenantId, string $sender, string $to, string $text, string $purpose): bool
+    private function deliver(?string $tenantId, string $sender, string $to, string $text, string $purpose): ?SmsMessage
     {
         $recipient = NextSmsClient::msisdn($to);
         if (! $this->api->configured() || $recipient === '' || trim($text) === '') {
-            return false;
+            return null;
         }
 
         try {
@@ -62,7 +77,7 @@ class Sms
         }
 
         if ($result === null) {
-            return false;
+            return null;
         }
 
         $message = new SmsMessage([
@@ -86,6 +101,6 @@ class Sms
         // messages), so the tenancy trait must not fill in the current client.
         $message->saveQuietly();
 
-        return $result['accepted'];
+        return $message;
     }
 }

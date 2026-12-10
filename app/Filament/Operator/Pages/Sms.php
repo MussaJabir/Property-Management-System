@@ -11,6 +11,7 @@ use App\Models\SmsSenderName;
 use App\Models\SuperAdminUser;
 use App\Models\User;
 use App\Notifications\SmsSenderNameRequestedNotification;
+use App\Services\Sms\SmsAllowance;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -79,6 +80,16 @@ class Sms extends Page implements HasTable
 
         if ($open !== null) {
             $line .= ' '.__('":name" is :status.', ['name' => $open->name, 'status' => mb_strtolower($open->statusLabel())]);
+        }
+
+        $client = Client::find($clientId);
+        if ($client !== null) {
+            $allowance = app(SmsAllowance::class);
+            $line .= ' '.__('This month: :used of :monthly SMS used', ['used' => $allowance->usedThisMonth($client), 'monthly' => $allowance->monthly($client)]);
+            if ($client->sms_extra_credits > 0) {
+                $line .= ' '.__('(+:extra extra)', ['extra' => $client->sms_extra_credits]);
+            }
+            $line .= '. '.__('SMS stop when none are left.');
         }
 
         return $line;

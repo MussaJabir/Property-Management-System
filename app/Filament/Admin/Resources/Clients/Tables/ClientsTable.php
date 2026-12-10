@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\Clients\Actions\PurgeClientAction;
 use App\Filament\Admin\Resources\Clients\Actions\ResendOwnerInviteAction;
 use App\Models\Client;
 use App\Services\Plans\PlanUsage;
+use App\Services\Sms\SmsAllowance;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -14,6 +15,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -114,6 +117,20 @@ class ClientsTable
                 EditAction::make(),
 
                 ResendOwnerInviteAction::make(),
+
+                Action::make('addSms')
+                    ->label('Add SMS')
+                    ->icon('heroicon-o-chat-bubble-bottom-center-text')
+                    ->color('gray')
+                    ->modalHeading('Give this client extra SMS')
+                    ->modalDescription(fn (Client $record): string => 'Extra SMS do not reset and are used after the monthly allowance. Now: '.app(SmsAllowance::class)->remaining($record).' SMS left this month.')
+                    ->schema([
+                        TextInput::make('sms')->label('Extra SMS')->numeric()->minValue(1)->maxValue(100000)->required(),
+                    ])
+                    ->action(function (array $data, Client $record): void {
+                        $record->increment('sms_extra_credits', (int) $data['sms']);
+                        Notification::make()->success()->title('Added '.(int) $data['sms'].' SMS')->send();
+                    }),
 
                 ActionGroup::make([
                     PlanLimitAllowanceActions::allow(),
