@@ -80,10 +80,11 @@ x-app-env: &app-env
 
   SCOUT_DRIVER: collection
 
-  # SMS (Beem Africa). Blank keys switch SMS off; email still goes out.
-  BEEM_API_KEY: ${BEEM_API_KEY:-}
-  BEEM_SECRET: ${BEEM_SECRET:-}
-  BEEM_SOURCE_ADDR: ${BEEM_SOURCE_ADDR:-PMS}
+  # SMS (NextSMS). A blank token switches SMS off; email still goes out.
+  NEXTSMS_TOKEN: ${NEXTSMS_TOKEN:-}
+  NEXTSMS_PLATFORM_SENDER: ${NEXTSMS_PLATFORM_SENDER:-BJP TECH}
+  NEXTSMS_TEST_MODE: ${NEXTSMS_TEST_MODE:-false}
+  NEXTSMS_CALLBACK_SECRET: ${NEXTSMS_CALLBACK_SECRET:-}
 
   # Play Store app: fingerprints of the Android signing keys (assetlinks.json).
   ANDROID_SHA256_FINGERPRINTS: ${ANDROID_SHA256_FINGERPRINTS:-}

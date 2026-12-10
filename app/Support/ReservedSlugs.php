@@ -16,7 +16,7 @@ final class ReservedSlugs
         // Central routes and panels
         'admin', 'manage', 'staff', 'privacy', 'locale', 'up', 'storage', 'sanctum',
         'filament', 'flux', 'horizon', 'pulse', 'telescope', 'tenancy', 'livewire',
-        'service-worker', 'well-known',
+        'service-worker', 'well-known', 'webhooks', 'console',
         // Public files
         'build', 'css', 'js', 'fonts', 'images', 'favicon', 'robots', 'offline',
         // Marketplace and planned features

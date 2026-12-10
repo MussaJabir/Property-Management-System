@@ -35,11 +35,17 @@ return [
         ],
     ],
 
-    'beem' => [
-        'api_key' => env('BEEM_API_KEY'),
-        'secret' => env('BEEM_SECRET'),
-        'source_addr' => env('BEEM_SOURCE_ADDR', 'PMS'),
-        'endpoint' => env('BEEM_ENDPOINT', 'https://apisms.beem.africa/v1/send'),
+    // NextSMS (one BJP account). Each client's sender name is registered under
+    // it; PMS counts each client's SMS itself. In test mode the /test/
+    // endpoints are used: nothing is sent or charged.
+    'nextsms' => [
+        'token' => env('NEXTSMS_TOKEN'),
+        'base_url' => env('NEXTSMS_BASE_URL', 'https://messaging-service.co.tz'),
+        // Sender for BJP's own messages (staff activation links).
+        'platform_sender' => env('NEXTSMS_PLATFORM_SENDER', 'BJP TECH'),
+        'test_mode' => (bool) env('NEXTSMS_TEST_MODE', env('APP_ENV', 'production') !== 'production'),
+        // Secret part of the delivery-report address given to NextSMS.
+        'callback_secret' => env('NEXTSMS_CALLBACK_SECRET'),
     ],
 
     // Selcom Checkout API. Each client brings its own vendor ID, key and

@@ -92,8 +92,8 @@ chmod 600 .env
 
 > **Security:** keep `APP_DEBUG=false` in production (the app also forces it off
 > as a safety net so a misconfigured server can never leak stack traces or
-> Ignition). Set `BEEM_API_KEY`/`BEEM_SECRET` to deliver activation links by SMS
-> as well as email — optional; email-only works without them.
+> Ignition). Set `NEXTSMS_TOKEN` (and `NEXTSMS_CALLBACK_SECRET`) to send SMS
+> through NextSMS — optional; email-only works without them.
 
 The deploy workflow syncs the compose file to `/opt/pms/` automatically on every
 run (the `scp` step in `.github/workflows/deploy.yml`), so you don't copy it by

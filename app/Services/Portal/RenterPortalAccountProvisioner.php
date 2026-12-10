@@ -9,7 +9,7 @@ use App\Models\Renter;
 use App\Models\User;
 use App\Notifications\PortalActivationNotification;
 use App\Services\Plans\PlanUsage;
-use App\Services\Sms\BeemSmsSender;
+use App\Services\Sms\Sms;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -173,13 +173,16 @@ class RenterPortalAccountProvisioner
             }
         }
 
-        // Also deliver the link by SMS (Beem) — covers renters with no email, or
-        // an email that collides with another user. Best-effort; never throws.
+        // Also deliver the link by SMS: covers renters with no email, or an
+        // email that collides with another user. Sent from the client's own
+        // sender name, so only once that name is approved. Best-effort.
         $phone = (string) $renter->getRawOriginal('phone');
-        if ($phone !== '') {
-            app(BeemSmsSender::class)->send(
+        if ($phone !== '' && $client !== null) {
+            app(Sms::class)->forClient(
+                $client,
                 $phone,
-                (string) __('Activate your :app account: :url', ['app' => $client?->name ?? 'PMS', 'url' => $url]),
+                (string) __('Activate your :app account: :url', ['app' => $client->name, 'url' => $url]),
+                'portal_invite',
             );
         }
 
