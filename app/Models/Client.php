@@ -28,6 +28,7 @@ use Throwable;
  * @property array<string, mixed>|null $settings
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $limits_waived_until
+ * @property int $sms_extra_credits
  * @property bool $is_demo
  */
 class Client extends BaseTenant implements TenantWithDatabase
@@ -74,6 +75,7 @@ class Client extends BaseTenant implements TenantWithDatabase
             'plan_id',
             'trial_ends_at',
             'limits_waived_until',
+            'sms_extra_credits',
             'settings',
             'is_demo',
         ];
@@ -86,6 +88,7 @@ class Client extends BaseTenant implements TenantWithDatabase
             'is_demo' => 'boolean',
             'trial_ends_at' => 'datetime',
             'limits_waived_until' => 'datetime',
+            'sms_extra_credits' => 'integer',
         ];
     }
 

@@ -67,6 +67,18 @@ class PlanForm
                         TextInput::make('max_operators')->numeric()->minValue(1),
                     ]),
 
+                Section::make('SMS')
+                    ->description('SMS included each month, counted per SMS part (160 characters). Resets on the 1st. 0 = no SMS.')
+                    ->components([
+                        TextInput::make('sms_per_month')
+                            ->label('SMS per month')
+                            ->numeric()
+                            ->minValue(0)
+                            ->default(0)
+                            ->required()
+                            ->helperText('Cost to BJP: about 11 TZS per SMS on NextSMS.'),
+                    ]),
+
                 Section::make('Features')
                     ->description('Tick what this plan includes. Shown on the pricing page.')
                     ->components([

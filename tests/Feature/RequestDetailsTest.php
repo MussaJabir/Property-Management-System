@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Notifications\BookingRequestReceivedNotification;
 use App\Services\Sms\NextSmsClient;
 use App\Services\Sms\Sms;
+use App\Services\Sms\SmsAllowance;
 use Filament\Facades\Filament;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -172,8 +173,9 @@ it('never opens another workspace\'s request', function () {
 
 it('texts the alert numbers one short SMS with a link to the request', function () {
     smsAlertsTo($this->client, ['+255754000111', '+255712000222']);
+    $this->client->update(['sms_extra_credits' => 10]);
     // The client's sender name is approved (sender names come with their own tests).
-    $this->app->instance(Sms::class, new class(app(NextSmsClient::class)) extends Sms
+    $this->app->instance(Sms::class, new class(app(NextSmsClient::class), app(SmsAllowance::class)) extends Sms
     {
         public function senderFor(Client $client): ?string
         {

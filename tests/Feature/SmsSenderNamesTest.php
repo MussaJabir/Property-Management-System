@@ -82,6 +82,7 @@ it('lets the owner ask for a sender name and tells BJP', function () {
 
 it('sends no client SMS until BJP approves the name, then uses it', function () {
     $request = SmsSenderName::query()->withoutGlobalScopes()->create(['tenant_id' => $this->client->id, 'name' => 'SENDERCO']);
+    $this->client->update(['sms_extra_credits' => 10]);
     $sms = app(Sms::class);
 
     expect($sms->forClient($this->client, '0712000111', 'Hello', 'portal_invite'))->toBeFalse();

@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Admin\Widgets\ClientsByPlanChartWidget;
+use App\Filament\Admin\Widgets\NextSmsBalanceWidget;
 use App\Filament\Admin\Widgets\PlatformOverviewWidget;
 use App\Filament\Admin\Widgets\RecentClientsWidget;
 use App\Filament\Auth\Login;
@@ -52,6 +53,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->widgets([
                 PlatformOverviewWidget::class,
+                NextSmsBalanceWidget::class,
                 ClientsByPlanChartWidget::class,
                 RecentClientsWidget::class,
             ])
