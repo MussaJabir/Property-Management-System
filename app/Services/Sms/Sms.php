@@ -6,6 +6,7 @@ namespace App\Services\Sms;
 
 use App\Models\Client;
 use App\Models\SmsMessage;
+use App\Models\SmsSenderName;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
@@ -43,7 +44,7 @@ class Sms
     /** The client's approved sender name, or null while it has none. */
     public function senderFor(Client $client): ?string
     {
-        return null;
+        return SmsSenderName::currentFor((string) $client->getKey());
     }
 
     private function deliver(?string $tenantId, string $sender, string $to, string $text, string $purpose): bool
