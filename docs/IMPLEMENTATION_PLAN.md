@@ -62,7 +62,7 @@ All application services run inside Docker containers on the production VPS. Loc
                      ▼              ▼
               ┌────────────┐  ┌────────────┐
               │  Resend    │  │ Backblaze  │
-              │  Beem SMS  │  │     B2     │
+              │  NextSMS   │  │     B2     │
               │  WhatsApp  │  │  (files)   │
               │  Selcom v2 │  └────────────┘
               └────────────┘
@@ -116,9 +116,9 @@ URL surfaces under `pms.bjptechnologies.co.tz`:
 | Module | Notes |
 |---|---|
 | Selcom Pay integration | M-Pesa TZ, Tigo Pesa, Airtel Money, cards |
-| SMS reminders (Beem) | Rent due, overdue, payment confirmation |
+| SMS reminders (NextSMS) | Rent due, overdue, payment confirmation |
 | WhatsApp reminders | Receipts, reminders |
-| OTP login for renters | Phone OTP via Beem |
+| OTP login for renters | Phone OTP via NextSMS |
 | Auto invoice generation | Cron job, configurable per tenant |
 | Auto overdue detection | Status promotion + notifications |
 | Advanced reports | Custom date ranges, export to Excel + PDF |

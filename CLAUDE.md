@@ -50,7 +50,7 @@ When you see `tenant_id` in a migration or `BelongsToTenant` in a model, mentall
 - **Audit log**: Spatie Activity Log
 - **Reverse proxy (prod)**: Caddy on dedicated VPS; Cloudflare in front
 - **Email**: Resend
-- **SMS**: Beem Africa
+- **SMS**: NextSMS (one BJP account; each client's sender name registered under it, usage counted per client in PMS)
 - **WhatsApp**: WhatsApp Cloud API (Meta direct)
 - **Payments (v2)**: Selcom Pay aggregator
 - **Errors**: Sentry · **Metrics**: Laravel Pulse · **Uptime**: Uptime Kuma
