@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Filament\Admin\Resources\Clients\ClientResource;
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -35,7 +36,7 @@ class PlanUpgradeRequestedNotification extends Notification
             ->line(__(':client has reached a limit on its current plan.', ['client' => $this->client->name]))
             ->line($this->usageLine)
             ->line(__('Requested by :name (:email).', ['name' => $this->requestedBy->name, 'email' => $this->requestedBy->email]))
-            ->action(__('Open clients'), url('/admin/clients'))
+            ->action(__('Open clients'), ClientResource::getUrl('index', panel: 'admin'))
             ->line(__('Agree the new plan, collect payment, then change their plan in the admin panel.'));
     }
 }
