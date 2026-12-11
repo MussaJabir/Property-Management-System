@@ -9,6 +9,8 @@ use App\Notifications\InvoiceOverdueNotification;
 use App\Services\Deposits\DepositLedger;
 use App\Services\InvoiceNumberGenerator;
 use App\Services\Payments\PaymentAllocator;
+use App\Services\Sms\Sms;
+use App\Support\RentSms;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -307,7 +309,27 @@ class Invoice extends Model
             ]);
         }
 
+        $this->textOverdue();
+
         return true;
+    }
+
+    /** SMS the renter that this invoice is now overdue, when the workspace has it on. */
+    private function textOverdue(): void
+    {
+        $client = Client::find($this->tenant_id);
+        $renter = $this->lease?->renter;
+        $phone = $renter !== null ? (string) $renter->getRawOriginal('phone') : '';
+        if ($client === null || $phone === '' || ! RentSms::enabled($client, RentSms::OVERDUE)) {
+            return;
+        }
+
+        app(Sms::class)->forClient($client, $phone, RentSms::overdue(
+            $client,
+            $this->refresh()->formatted_balance,
+            (string) $this->invoice_number,
+            (string) $this->due_date?->format('d/m/Y'),
+        ), 'rent_overdue');
     }
 
     /** Past the due date plus the lease's grace period (none for stays and hand-made invoices). */

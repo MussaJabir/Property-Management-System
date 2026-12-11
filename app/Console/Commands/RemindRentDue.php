@@ -8,7 +8,9 @@ use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Notifications\RentDueReminderNotification;
+use App\Services\Sms\Sms;
 use App\Support\RentReminders;
+use App\Support\RentSms;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 use Stancl\Tenancy\Facades\Tenancy;
@@ -39,16 +41,31 @@ class RemindRentDue extends Command
                     ->whereDate('due_date', '>', today())
                     ->whereDate('due_date', '<=', today()->addDays($days))
                     ->with('lease.renter.user')
-                    ->each(function (Invoice $invoice) use (&$sent): void {
+                    ->each(function (Invoice $invoice) use (&$sent, $client): void {
                         $renter = $invoice->lease?->renter;
                         $user = $renter?->user;
+                        $reached = false;
 
                         if ($user instanceof User) {
                             $user->notify(new RentDueReminderNotification($invoice));
+                            $reached = true;
                         } elseif (filled($renter?->email)) {
                             Notification::route('mail', $renter->email)->notify(new RentDueReminderNotification($invoice));
-                        } else {
-                            return; // No way to reach them; try again tomorrow in case an email is added.
+                            $reached = true;
+                        }
+
+                        $phone = $renter !== null ? (string) $renter->getRawOriginal('phone') : '';
+                        if (RentSms::enabled($client, RentSms::DUE) && $phone !== '') {
+                            $reached = app(Sms::class)->forClient($client, $phone, RentSms::due(
+                                $client,
+                                $invoice->formatted_balance,
+                                (string) $invoice->invoice_number,
+                                (string) $invoice->due_date?->format('d/m/Y'),
+                            ), 'rent_due') || $reached;
+                        }
+
+                        if (! $reached) {
+                            return; // No way to reach them; try again tomorrow.
                         }
 
                         $invoice->forceFill(['due_reminder_sent_at' => now()])->saveQuietly();
