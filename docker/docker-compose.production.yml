@@ -32,6 +32,8 @@ x-app-env: &app-env
   APP_ENV: production
   APP_DEBUG: "false"
   APP_URL: https://pms.bjptechnologies.co.tz
+  # Super-admin panel host; /admin on the main site is closed when set.
+  ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
   APP_KEY: ${APP_KEY}
   LOG_CHANNEL: stack
   LOG_LEVEL: warning

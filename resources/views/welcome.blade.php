@@ -73,7 +73,7 @@
             <a href="{{ route('marketplace.browse') }}" class="inline-flex text-sm font-semibold text-teal-700 transition-colors hover:text-teal-900 md:hidden">
                 {{ __('landing.nav_browse') }}
             </a>
-            <a href="/admin/login" class="hidden cursor-pointer text-sm font-medium text-slate-700 transition-colors hover:text-slate-900 lg:inline-flex">
+            <a href="/manage/login" class="hidden cursor-pointer text-sm font-medium text-slate-700 transition-colors hover:text-slate-900 lg:inline-flex">
                 {{ __('landing.cta_sign_in') }}
             </a>
             <a href="mailto:{{ __('landing.footer_email') }}?subject=PMS%20demo%20request" class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-slate-900/20 transition-colors hover:bg-slate-700">
@@ -824,7 +824,7 @@
                     @endif
                     <li><a href="#faq" class="transition-colors hover:text-slate-900">{{ __('landing.footer_link_faq') }}</a></li>
                     <li><a href="{{ route('marketplace.browse') }}" class="transition-colors hover:text-slate-900">{{ __('landing.nav_browse') }}</a></li>
-                    <li><a href="/admin/login" class="transition-colors hover:text-slate-900">{{ __('landing.footer_link_sign_in') }}</a></li>
+                    <li><a href="/manage/login" class="transition-colors hover:text-slate-900">{{ __('landing.footer_link_sign_in') }}</a></li>
                 </ul>
             </div>
 

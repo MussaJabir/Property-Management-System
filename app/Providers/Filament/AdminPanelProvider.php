@@ -35,10 +35,16 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $domain = config('app.admin_domain');
+        if (is_string($domain) && $domain !== '') {
+            // Own host, panel at its root; separate cookies from the client site.
+            $panel->domain($domain);
+        }
+
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path(is_string($domain) && $domain !== '' ? '' : 'admin')
             ->login(Login::class)
             ->authGuard('super_admin')
             ->brandName('PMS Admin')
