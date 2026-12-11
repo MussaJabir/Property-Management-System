@@ -15,6 +15,9 @@ use App\Models\Property;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\BookingRequestReceivedNotification;
+use App\Services\Sms\NextSmsClient;
+use App\Services\Sms\Sms;
+use App\Services\Sms\SmsAllowance;
 use Filament\Facades\Filament;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -43,8 +46,8 @@ beforeEach(function () {
         'rent_currency' => 'USD', 'billing_cycle' => 'monthly',
     ]);
 
-    config(['services.beem.api_key' => 'test-key', 'services.beem.secret' => 'test-secret']);
-    Http::fake(['apisms.beem.africa/*' => Http::response(['successful' => true])]);
+    config(['services.nextsms.token' => 'test-token', 'services.nextsms.test_mode' => false]);
+    Http::fake(['messaging-service.co.tz/*' => Http::response(['messages' => [['to' => '255754000111', 'status' => ['groupName' => 'PENDING', 'name' => 'ENROUTE (SENT)'], 'messageId' => 7391827364512378881, 'smsCount' => 1, 'price' => 11]]])]);
 });
 
 afterEach(function () {
@@ -170,14 +173,25 @@ it('never opens another workspace\'s request', function () {
 
 it('texts the alert numbers one short SMS with a link to the request', function () {
     smsAlertsTo($this->client, ['+255754000111', '+255712000222']);
+    $this->client->update(['sms_extra_credits' => 10]);
+    // The client's sender name is approved (sender names come with their own tests).
+    $this->app->instance(Sms::class, new class(app(NextSmsClient::class), app(SmsAllowance::class)) extends Sms
+    {
+        public function senderFor(Client $client): ?string
+        {
+            return 'KARIAKOO';
+        }
+    });
 
     $request = askAbout($this->flat);
 
     Http::assertSentCount(2);
     Http::assertSent(function (Request $sent) use ($request): bool {
-        $message = $sent['message'];
+        $message = $sent['text'];
 
-        return $sent['recipients'][0]['dest_addr'] === '255754000111'
+        return $sent['to'] === '255754000111'
+            && $sent['from'] === 'KARIAKOO'
+            && $sent->hasHeader('Authorization', 'Bearer test-token')
             && mb_strlen($message) <= SendRequestSmsAlert::MAX_LENGTH
             && str_contains($message, 'Neema Juma (0713 222 333)')
             && str_contains($message, '/r/'.$request->shortCode());
@@ -196,6 +210,13 @@ it('keeps the SMS within one message when the names are long', function () {
 });
 
 it('sends no SMS until the landlord switches it on', function () {
+    askAbout($this->flat);
+
+    Http::assertNothingSent();
+});
+
+it('sends no SMS while the landlord has no approved sender name', function () {
+    smsAlertsTo($this->client, ['+255754000111']);
     askAbout($this->flat);
 
     Http::assertNothingSent();

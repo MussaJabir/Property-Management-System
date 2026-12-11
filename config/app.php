@@ -68,6 +68,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Super-admin panel on its own host (e.g. console.bjptechnologies.co.tz).
+    | Set in production: the panel then lives at the root of that host and
+    | /admin on the main site is closed. Unset (local dev, tests): /admin.
+    */
+    'admin_domain' => env('ADMIN_DOMAIN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

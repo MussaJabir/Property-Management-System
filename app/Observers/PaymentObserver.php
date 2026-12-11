@@ -2,11 +2,15 @@
 
 namespace App\Observers;
 
+use App\Models\Client;
 use App\Models\Payment;
 use App\Models\Receipt;
 use App\Notifications\PaymentReceivedNotification;
 use App\Notifications\ReceiptIssuedNotification;
+use App\Services\Payments\PaymentAllocator;
 use App\Services\ReceiptNumberGenerator;
+use App\Services\Sms\Sms;
+use App\Support\RentSms;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
@@ -14,8 +18,9 @@ use Throwable;
 use function Illuminate\Support\defer;
 
 /**
- * Keeps the invoice's amount_paid / status in sync with the live payments
- * table, and issues a Receipt the first time a payment reaches `completed`.
+ * Shares a new payment across invoices (PaymentAllocator), keeps those
+ * invoices' amount_paid / status in sync, and issues a Receipt the first
+ * time a payment reaches `completed`.
  *
  * Idempotent on every event:
  *   - status recompute is a pure function of completed payments → safe to
@@ -26,7 +31,8 @@ class PaymentObserver
 {
     public function created(Payment $payment): void
     {
-        $this->syncInvoice($payment);
+        // Share it across the payer's invoices (or as planned); refreshes them.
+        app(PaymentAllocator::class)->allocate($payment, $payment->allocationPlan);
         $this->maybeIssueReceipt($payment);
     }
 
@@ -49,7 +55,7 @@ class PaymentObserver
 
     protected function syncInvoice(Payment $payment): void
     {
-        $payment->invoice?->recomputeStatus();
+        app(PaymentAllocator::class)->refreshInvoices($payment);
     }
 
     protected function maybeIssueReceipt(Payment $payment): void
@@ -74,6 +80,22 @@ class PaymentObserver
 
         $this->maybeEmail($payment, $receipt);
         $this->maybeBellNotify($payment);
+        $this->maybeText($payment, $receipt);
+    }
+
+    /** "We received …" SMS to the renter, when the workspace has it on. After the response, like the email. */
+    protected function maybeText(Payment $payment, Receipt $receipt): void
+    {
+        $client = Client::find($payment->tenant_id);
+        $renter = $payment->renter ?? $payment->invoice?->lease?->renter;
+        $phone = $renter !== null ? (string) $renter->getRawOriginal('phone') : '';
+        if ($client === null || $phone === '' || ! RentSms::enabled($client, RentSms::PAYMENT)) {
+            return;
+        }
+
+        defer(function () use ($client, $phone, $payment, $receipt): void {
+            app(Sms::class)->forClient($client, $phone, RentSms::payment($client, $payment->formatted_amount, (string) $receipt->receipt_number), 'payment_received');
+        });
     }
 
     /**
@@ -83,7 +105,7 @@ class PaymentObserver
     protected function maybeBellNotify(Payment $payment): void
     {
         try {
-            $renterUser = $payment->invoice?->lease?->renter?->user;
+            $renterUser = ($payment->renter ?? $payment->invoice?->lease?->renter)?->user;
             if ($renterUser) {
                 $renterUser->notify(new PaymentReceivedNotification($payment));
             }
@@ -106,7 +128,7 @@ class PaymentObserver
      */
     protected function maybeEmail(Payment $payment, Receipt $receipt): void
     {
-        $email = $payment->invoice?->lease?->renter?->email;
+        $email = ($payment->renter ?? $payment->invoice?->lease?->renter)?->email;
         if (! $email) {
             return;
         }

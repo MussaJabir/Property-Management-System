@@ -7,7 +7,7 @@ namespace App\Services\Admin;
 use App\Models\Client;
 use App\Models\User;
 use App\Notifications\OperatorActivationNotification;
-use App\Services\Sms\BeemSmsSender;
+use App\Services\Sms\Sms;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -120,11 +120,13 @@ class OperatorProvisioner
             ]);
         }
 
-        // Also send the link by SMS (Beem) when a phone is on file. Best-effort.
+        // Also send the link by SMS when a phone is on file: a BJP message,
+        // from BJP's own sender name. Best-effort.
         if ($user->phone) {
-            app(BeemSmsSender::class)->send(
+            app(Sms::class)->platform(
                 (string) $user->phone,
                 (string) __('Activate your account: :url', ['url' => $url]),
+                'operator_activation',
             );
         }
 

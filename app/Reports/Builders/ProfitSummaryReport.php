@@ -63,7 +63,7 @@ class ProfitSummaryReport implements ReportBuilder
                 ->flatMap(fn ($u) => $u->leases->flatMap(fn ($l) => $l->invoices->flatMap->payments))
                 ->sum('amount');
 
-            $expenses = (int) Expense::query()
+            $expenses = (int) Expense::query()->where('approval_status', Expense::APPROVAL_APPROVED)
                 ->where('property_id', $property->id)
                 ->whereBetween('expense_date', [$from, $to])
                 ->sum('amount');
@@ -76,7 +76,7 @@ class ProfitSummaryReport implements ReportBuilder
             ];
         });
 
-        $generalOverhead = (int) Expense::query()
+        $generalOverhead = (int) Expense::query()->where('approval_status', Expense::APPROVAL_APPROVED)
             ->whereNull('property_id')
             ->whereBetween('expense_date', [$from, $to])
             ->sum('amount');
@@ -103,7 +103,7 @@ class ProfitSummaryReport implements ReportBuilder
             ->whereBetween('payment_date', [$from, $to])
             ->sum('amount');
 
-        $expenses = (int) Expense::query()
+        $expenses = (int) Expense::query()->where('approval_status', Expense::APPROVAL_APPROVED)
             ->whereBetween('expense_date', [$from, $to])
             ->sum('amount');
 

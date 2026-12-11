@@ -92,8 +92,8 @@ chmod 600 .env
 
 > **Security:** keep `APP_DEBUG=false` in production (the app also forces it off
 > as a safety net so a misconfigured server can never leak stack traces or
-> Ignition). Set `BEEM_API_KEY`/`BEEM_SECRET` to deliver activation links by SMS
-> as well as email — optional; email-only works without them.
+> Ignition). Set `NEXTSMS_TOKEN` (and `NEXTSMS_CALLBACK_SECRET`) to send SMS
+> through NextSMS — optional; email-only works without them.
 
 The deploy workflow syncs the compose file to `/opt/pms/` automatically on every
 run (the `scp` step in `.github/workflows/deploy.yml`), so you don't copy it by
@@ -154,7 +154,15 @@ PMS or short-lived signed links.
    #   'password' => Hash::make('change-me'),
    # ]);
    ```
-5. Visit `/admin/login`, provision the first client workspace, hand the URL to the boss.
+5. Visit the super-admin login (`https://console.bjptechnologies.co.tz/login` once `ADMIN_DOMAIN` is set, otherwise `/admin/login`), provision the first client workspace, hand the URL to the boss.
+
+### Super-admin console host
+
+The super-admin panel runs on its own host so its login is not on the client site:
+
+1. DNS (cPanel Zone Editor, duhosting.tz): an `A` record `console` → the server IP (2.31.90.61), TTL 300, like `pms`.
+2. Server `.env`: `ADMIN_DOMAIN=console.bjptechnologies.co.tz`.
+3. Restart the stack (`docker compose -f docker-compose.production.yml -f docker-compose.caddy.yml up -d`): Caddy gets the certificate, the panel moves to the root of that host, and `/admin` on the main site returns 404.
 
 ## Daily ops
 

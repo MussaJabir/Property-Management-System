@@ -43,7 +43,7 @@ class ExpenseReport implements ReportBuilder
 
     public function rows(): Collection
     {
-        $query = Expense::query()
+        $query = Expense::query()->where('approval_status', Expense::APPROVAL_APPROVED)
             ->with(['category', 'property'])
             ->whereBetween('expense_date', [$this->from->toDateString(), $this->to->toDateString()])
             ->orderBy('expense_date');
@@ -63,7 +63,7 @@ class ExpenseReport implements ReportBuilder
 
     public function summary(): array
     {
-        $query = Expense::query()
+        $query = Expense::query()->where('approval_status', Expense::APPROVAL_APPROVED)
             ->whereBetween('expense_date', [$this->from->toDateString(), $this->to->toDateString()]);
 
         if ($this->propertyId) {

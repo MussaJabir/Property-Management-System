@@ -11,7 +11,10 @@ use App\Models\Subscription;
 use App\Services\Payments\Selcom\SelcomClient;
 use App\Services\Plans\PlanUsage;
 use App\Services\RentInvoiceGenerator;
+use App\Support\ApprovalLimits;
+use App\Support\RentReminders;
 use App\Support\RequestAlerts;
+use App\Support\TwoStepLogin;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
@@ -106,9 +109,13 @@ class WorkspaceSettings extends Page implements HasForms
             'contact_phone' => $this->client->contact_phone,
             'logo_path' => $this->client->logo_path,
             'icon_path' => $this->client->icon_path,
+            TwoStepLogin::SETTING => TwoStepLogin::requiredByWorkspace($this->client),
             'brand_primary_color' => $this->client->brand_primary_color,
             'default_locale' => $this->client->settings['default_locale'] ?? 'en',
             'auto_invoices' => RentInvoiceGenerator::enabledFor($this->client),
+            RentReminders::SETTING => RentReminders::daysFor($this->client),
+            ApprovalLimits::EXPENSE => self::wholeMoney(ApprovalLimits::limit($this->client, ApprovalLimits::EXPENSE)),
+            ApprovalLimits::WORK_ORDER => self::wholeMoney(ApprovalLimits::limit($this->client, ApprovalLimits::WORK_ORDER)),
             'request_email' => RequestAlerts::emailEnabled($this->client),
             'request_sms' => (bool) ($this->client->settings['request_sms'] ?? false),
             'request_sms_numbers' => array_map(RequestAlerts::display(...), RequestAlerts::smsNumbers($this->client)),
@@ -217,6 +224,29 @@ class WorkspaceSettings extends Page implements HasForms
                                 Toggle::make('auto_invoices')
                                     ->label(__('Create rent invoices automatically'))
                                     ->helperText(__('Each active lease gets its rent invoice when a new period starts, and its first invoice (with the deposit) when it is activated.')),
+
+                                Select::make(RentReminders::SETTING)
+                                    ->label(__('Remind renters before rent is due'))
+                                    ->options(RentReminders::options())
+                                    ->selectablePlaceholder(false)
+                                    ->native(false)
+                                    ->helperText(__('One email per unpaid invoice, to the renter\'s email or portal account.')),
+
+                                TextInput::make(ApprovalLimits::EXPENSE)
+                                    ->label(__('Expenses above this need approval'))
+                                    ->prefix('TZS')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->placeholder(__('No limit'))
+                                    ->helperText(__('By the owner or a managing director, never the person who recorded it. Leave empty for no limit.')),
+
+                                TextInput::make(ApprovalLimits::WORK_ORDER)
+                                    ->label(__('Work orders estimated above this need approval'))
+                                    ->prefix('TZS')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->placeholder(__('No limit'))
+                                    ->helperText(__('By the owner or a managing director, never the person who reported it. Leave empty for no limit.')),
                             ]),
 
                         Tab::make(__('Alerts'))
@@ -257,6 +287,10 @@ class WorkspaceSettings extends Page implements HasForms
                         Tab::make('Security')
                             ->icon('heroicon-o-lock-closed')
                             ->schema([
+                                Toggle::make(TwoStepLogin::SETTING)
+                                    ->label(__('Require 2-step login for owners and managers'))
+                                    ->helperText(__('They sign in with their password and a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator…). Each person sets it up once, on their profile page. Recommended.')),
+
                                 Placeholder::make('security_note')
                                     ->label(__('Your password'))
                                     ->content('Change the password for your own account. Leave blank to keep your current password.'),
@@ -531,6 +565,11 @@ class WorkspaceSettings extends Page implements HasForms
         $settings = $this->client->settings ?? [];
         $settings['default_locale'] = $data['default_locale'] ?? 'en';
         $settings['auto_invoices'] = (bool) ($data['auto_invoices'] ?? true);
+        $settings[RentReminders::SETTING] = (int) ($data[RentReminders::SETTING] ?? RentReminders::DEFAULT_DAYS);
+        foreach ([ApprovalLimits::EXPENSE, ApprovalLimits::WORK_ORDER] as $limitKey) {
+            $value = $data[$limitKey] ?? null;
+            $settings[$limitKey] = is_numeric($value) && (float) $value > 0 ? (int) round(((float) $value) * 100) : null;
+        }
         $settings['request_email'] = (bool) ($data['request_email'] ?? true);
         $settings['request_sms'] = (bool) ($data['request_sms'] ?? false);
         if (array_key_exists('request_sms_numbers', $data)) {
@@ -539,6 +578,8 @@ class WorkspaceSettings extends Page implements HasForms
                 (array) $data['request_sms_numbers'],
             ))));
         }
+        $settings[TwoStepLogin::SETTING] = (bool) ($data[TwoStepLogin::SETTING] ?? false);
+
         if (ShortStays::enabled()) {
             $settings['check_in_time'] = $data['check_in_time'] ?? ShortStays::DEFAULT_CHECK_IN;
             $settings['check_out_time'] = $data['check_out_time'] ?? ShortStays::DEFAULT_CHECK_OUT;
@@ -574,5 +615,11 @@ class WorkspaceSettings extends Page implements HasForms
             ->title('Settings saved')
             ->success()
             ->send();
+    }
+
+    /** Cents to whole money for the form; null stays empty. */
+    private static function wholeMoney(?int $cents): ?int
+    {
+        return $cents === null ? null : intdiv($cents, 100);
     }
 }

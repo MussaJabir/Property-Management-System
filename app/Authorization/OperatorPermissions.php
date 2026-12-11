@@ -20,11 +20,14 @@ namespace App\Authorization;
  *   maintenance-staff maintenance (manage); inventory, tenancy, expenses (view)
  *   receptionist     front desk + billing (manage); inventory, tenancy,
  *                    maintenance (view)
+ *   auditor          view only, everywhere, plus reports and the activity log
  */
 final class OperatorPermissions
 {
     /** Domains that expose both a `.view` and a `.manage` permission. */
     public const DOMAINS = ['inventory', 'tenancy', 'billing', 'expenses', 'maintenance', 'cms', 'frontdesk'];
+
+    public const APPROVE_ABOVE_LIMIT = 'approvals.high';
 
     /**
      * Every operator permission name (guard `web`).
@@ -42,6 +45,8 @@ final class OperatorPermissions
 
         $permissions[] = 'reports.view';
         $permissions[] = 'team.manage';
+        // Approve expenses and work orders above the workspace's approval limit.
+        $permissions[] = self::APPROVE_ABOVE_LIMIT;
 
         return $permissions;
     }
@@ -56,7 +61,20 @@ final class OperatorPermissions
         return match ($role) {
             // owner and manager differ only in workspace-settings access, which
             // is gated by role (hasRole('owner')) rather than a permission.
-            'owner', 'manager' => self::all(),
+            'owner' => self::all(),
+            // Everything except approving above the limit (owner and managing director do that).
+            'manager' => array_values(array_diff(self::all(), [self::APPROVE_ABOVE_LIMIT])),
+            // Sees everything and every report; approves above the limit.
+            'managing-director' => [
+                ...array_map(fn (string $domain): string => "{$domain}.view", self::DOMAINS),
+                'reports.view',
+                self::APPROVE_ABOVE_LIMIT,
+            ],
+            // Works only on the work orders assigned to them (see MaintenanceRequestResource).
+            'technician' => [
+                'inventory.view',
+                'maintenance.view', 'maintenance.manage',
+            ],
             'accountant' => [
                 'inventory.view',
                 'tenancy.view',
@@ -78,6 +96,11 @@ final class OperatorPermissions
                 'inventory.view',
                 'tenancy.view',
                 'maintenance.view',
+            ],
+            // Read-only everywhere, plus reports and the activity log (by role).
+            'auditor' => [
+                ...array_map(fn (string $domain): string => "{$domain}.view", self::DOMAINS),
+                'reports.view',
             ],
             default => [],
         };

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CloseAdminOnMainSite;
 use App\Http\Middleware\InitializeTenancyByUser;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -32,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
             at: ['127.0.0.1', '172.16.0.0/12'],
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
         );
+
+        // With the super-admin panel on its own host, /admin elsewhere is a 404.
+        $middleware->prepend(CloseAdminOnMainSite::class);
 
         $middleware->web(append: [
             SetLocale::class,

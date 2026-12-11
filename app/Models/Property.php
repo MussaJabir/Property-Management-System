@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\TenantScopedModel;
 use App\Services\Plans\PlanUsage;
 use App\Support\Files;
@@ -22,7 +23,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class Property extends Model implements HasMedia
 {
-    use HasFactory, HasUuids, InteractsWithMedia, SoftDeletes, TenantScopedModel;
+    use Audited, HasFactory, HasUuids, InteractsWithMedia, SoftDeletes, TenantScopedModel;
 
     protected static function booted(): void
     {
@@ -67,6 +68,10 @@ class Property extends Model implements HasMedia
         // The website shows these, so they go on the public disk.
         $this->addMediaCollection('photos')
             ->useDisk(Files::publicDisk());
+
+        // Title deeds, permits, inspection reports: staff only.
+        $this->addMediaCollection('documents')
+            ->useDisk(Files::privateDisk());
     }
 
     public function registerMediaConversions(?Media $media = null): void

@@ -214,12 +214,27 @@ Indexes: `(tenant_id, property_id)`, `(tenant_id, status)`.
 | billing_cycle | enum | `monthly` \| `quarterly` \| `semi_annual` \| `annual` \| `custom` (mirrors unit) |
 | billing_cycle_months | smallint, nullable | required when billing_cycle = `custom` |
 | payment_due_day | tinyint (1-28) | day of each billing period invoices fall due |
+| grace_days | smallint, default 0 | days after the due date before an invoice is overdue |
+| notice_days | smallint, nullable | notice to leave |
+| late_fee_type | string, nullable | `fixed` \| `percent`; added once when an invoice turns overdue |
+| late_fee_value | bigint, nullable | fixed: minor units; percent: basis points (500 = 5%) |
+| increase_percent | decimal(5,2), nullable | rent increase, applied by the invoice generator from each increase date |
+| increase_every_months | smallint, nullable | default 12 |
+| last_increase_on | date, nullable | date of the last increase applied |
+| renewed_from_id | UUID FK leases, nullable | set on a renewal |
+| deposit_carried_over | bigint, default 0 | deposit moved over from the renewed lease; only a top-up is billed |
 | status | enum | `pending` \| `active` \| `ended` \| `terminated` |
 | terms_notes | text, nullable | |
 | activated_at | timestamp, nullable | set by Lease::activate() |
 | ended_at | timestamp, nullable | set by Lease::end() / terminate() |
 
 Indexes: `(tenant_id, status)`, `(tenant_id, unit_id, status)`.
+
+Rules: a lease cannot be activated while another active lease on the same unit
+overlaps its dates (a renewal starts after the old one ends). Ending a lease frees
+the unit only when no other lease on it is active. `leases:remind-ending` (daily)
+reminds owners/managers 90/60/30 days before the end date and the renter at 60,
+and ends a lease once its active renewal has started.
 
 Lease PDF stored via Spatie Media.
 
@@ -287,7 +302,8 @@ Indexes: `(tenant_id, status, due_date)`, `(tenant_id, lease_id)`.
 |---|---|---|
 | id | UUID PK | |
 | tenant_id | UUID FK | |
-| invoice_id | UUID FK | |
+| invoice_id | UUID FK, nullable | main (first) invoice paid; null for money paid in advance |
+| renter_id | UUID FK, nullable | whose money: credit and statements follow the renter |
 | amount | bigint | TZS cents |
 | currency | string(3) | |
 | payment_date | date | |
@@ -296,10 +312,56 @@ Indexes: `(tenant_id, status, due_date)`, `(tenant_id, lease_id)`.
 | mobile_money_provider | enum, nullable | `mpesa` \| `tigopesa` \| `airtelmoney` \| `halopesa` |
 | transaction_id | string, nullable | external txn id |
 | received_by_user_id | FK users.id | who recorded it |
-| status | enum | `pending` \| `completed` \| `failed` \| `refunded` |
+| status | enum | `pending` \| `completed` \| `failed` \| `refunded` \| `reversed` |
+| reversed_at | timestamp, nullable | |
+| reversed_by_user_id | FK users.id, nullable | |
+| reversal_reason | string, nullable | required to reverse |
 | notes | text, nullable | |
 
-Indexes: `(tenant_id, invoice_id)`, `(tenant_id, payment_date)`.
+Indexes: `(tenant_id, invoice_id)`, `(tenant_id, payment_date)`, `(tenant_id, renter_id)`.
+
+A completed payment is never edited or deleted: it is reversed with a reason
+(PaymentPolicy). Its receipt stays, marked reversed.
+
+### `payment_allocations`
+How much of each payment went to which invoice (`App\Services\Payments\PaymentAllocator`).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| tenant_id | string FK | |
+| payment_id | UUID FK | |
+| invoice_id | UUID FK | |
+| amount | bigint | minor units |
+
+A payment pays its own invoice first, then the renter's other unpaid invoices
+oldest first (or as staff split it); what is left is the renter's credit, used
+on their next invoice when it is issued. A renter's payment only ever pays that
+renter's invoices. `invoices.amount_paid` = sum of its allocations from completed
+payments. Existing payments were carried over as one allocation of their full
+amount, so no balance changed.
+
+### `deposit_transactions`
+Tenant deposits, kept apart from rent (`App\Services\Deposits\DepositLedger`).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| tenant_id | string FK | |
+| lease_id | UUID FK | |
+| type | string | `received` \| `deduction` \| `refund` \| `carried_in` \| `carried_out` |
+| amount | bigint | minor units, always positive |
+| occurred_on | date | |
+| reason | string, nullable | required for a deduction |
+| invoice_id | UUID FK, nullable | the invoice a `received` entry came from (unique per invoice + type) |
+| recorded_by_user_id | FK users.id, nullable | |
+
+Held = received + carried_in − deduction − refund − carried_out. A deposit counts
+as `received` once the invoice carrying its deposit line is fully paid (and the
+entry goes if a reversal reopens it). Refunds are recorded by owners or managers
+only. A renewal moves what is held from the old lease to the new one. Existing
+paid deposit lines were carried over as `received`. Statements show the deposit
+held apart from the balance owed.
 
 ### `receipts`
 | Column | Type | Notes |
@@ -462,7 +524,23 @@ Alert settings live in `tenants.settings`: `request_email` (bool, default true),
 | enabled | bool | |
 
 ### `activity_log` (Spatie, tenant-scoped)
-Standard Spatie schema with added `tenant_id`.
+Standard Spatie schema with added `tenant_id` (indexed with `created_at`) and
+`subject_id` widened to `varchar(36)` so it can point at UUID records. Model:
+`App\Models\Activity` (TenantScopedModel). Models using `App\Models\Concerns\Audited`
+log every create / change / delete of their fillable fields (old → new, who):
+leases, invoices, payments, deposit_transactions, expenses, maintenance_requests,
+renters, properties, units. `log_name` = the table. Entries written outside a
+workspace request take the subject's `tenant_id`. Shown read-only on Settings &
+Team → Activity log (owners, managers, auditors).
+
+### `users`: 2-step login
+`app_authentication_secret` (encrypted) and `app_authentication_recovery_codes`
+(encrypted array): Filament's authenticator-app sign-in, set up on the profile
+page. `tenants.settings.require_two_step_login` makes it required for owners and
+managers (`App\Support\TwoStepLogin`, `EnsureTwoStepLoginWhenRequired`).
+
+Roles per workspace now include **auditor**: every `*.view` plus `reports.view`
+and the activity log; no `*.manage`.
 
 ---
 

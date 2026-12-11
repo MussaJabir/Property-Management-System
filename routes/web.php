@@ -5,10 +5,12 @@ use App\Http\Controllers\Operator\OpenRequestController;
 use App\Http\Controllers\Operator\OperatorActivationController;
 use App\Http\Controllers\Portal\LocaleController;
 use App\Http\Controllers\PwaController;
+use App\Http\Controllers\Sms\NextSmsCallbackController;
 use App\Http\Middleware\EnsureTenantActive;
 use App\Livewire\Marketplace\Browse;
 use App\Livewire\Marketplace\Room;
 use App\Models\Plan;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByPath;
 
@@ -42,6 +44,12 @@ Route::get('r/{code}', OpenRequestController::class)
 
 // Privacy policy (public; also the link the Play Store listing points to).
 Route::view('privacy', 'privacy')->name('privacy');
+
+// NextSMS delivery callback: server to server, no session or CSRF.
+Route::post('webhooks/nextsms/{secret}', NextSmsCallbackController::class)
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->middleware('throttle:240,1')
+    ->name('sms.nextsms.callback');
 
 // Onboarding tour: mark finished/skipped for the signed-in operator (web guard).
 // No `auth` middleware needed — the controller stamps only the currently

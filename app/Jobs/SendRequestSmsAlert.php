@@ -7,7 +7,7 @@ namespace App\Jobs;
 use App\Models\BookingRequest;
 use App\Models\BookingRequestNote;
 use App\Models\Client;
-use App\Services\Sms\BeemSmsSender;
+use App\Services\Sms\Sms;
 use App\Support\RequestAlerts;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -16,8 +16,8 @@ use Illuminate\Support\Str;
 /**
  * Texts the landlord's alert numbers about a new request from the website:
  * one SMS (160 characters at most) with a short link that opens it. Sent
- * only when the workspace switched SMS alerts on; does nothing while Beem
- * isn't configured on the server.
+ * only when the workspace switched SMS alerts on and has an approved sender
+ * name; does nothing while NextSMS isn't configured on the server.
  */
 class SendRequestSmsAlert implements ShouldQueue
 {
@@ -27,7 +27,7 @@ class SendRequestSmsAlert implements ShouldQueue
 
     public function __construct(public string $requestId) {}
 
-    public function handle(BeemSmsSender $sms): void
+    public function handle(Sms $sms): void
     {
         $request = BookingRequest::query()->withoutGlobalScopes()->with('unit.property')->find($this->requestId);
         $client = $request !== null ? Client::find($request->tenant_id) : null;
@@ -39,7 +39,7 @@ class SendRequestSmsAlert implements ShouldQueue
         $message = self::message($request);
         $sent = array_values(array_filter(
             RequestAlerts::smsNumbers($client),
-            fn (string $number): bool => $sms->send($number, $message),
+            fn (string $number): bool => $sms->forClient($client, $number, $message, 'request_alert'),
         ));
 
         if ($sent !== []) {

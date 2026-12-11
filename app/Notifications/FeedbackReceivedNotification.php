@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Filament\Admin\Resources\FeedbackReports\FeedbackReportResource;
 use App\Models\FeedbackReport;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -37,6 +38,6 @@ class FeedbackReceivedNotification extends Notification
             ]))
             ->line('“'.Str::limit($this->report->message, 600).'”')
             ->line($this->report->page_url !== null ? __('Page: :url', ['url' => $this->report->page_url]) : '')
-            ->action(__('Open feedback'), url('/admin/feedback-reports/'.$this->report->getKey().'/edit'));
+            ->action(__('Open feedback'), FeedbackReportResource::getUrl('edit', ['record' => $this->report->getKey()], panel: 'admin'));
     }
 }

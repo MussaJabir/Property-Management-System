@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
+/**
+ * @property int $sms_per_month SMS parts included each month (0 = none)
+ */
 class Plan extends Model
 {
     use HasFactory;
@@ -53,6 +56,7 @@ class Plan extends Model
         'max_operators',
         'features',
         'is_public',
+        'sms_per_month',
     ];
 
     protected function casts(): array
@@ -64,6 +68,7 @@ class Plan extends Model
             'max_operators' => 'integer',
             'features' => 'array',
             'is_public' => 'boolean',
+            'sms_per_month' => 'integer',
         ];
     }
 
