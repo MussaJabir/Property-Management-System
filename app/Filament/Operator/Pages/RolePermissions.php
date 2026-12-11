@@ -157,6 +157,7 @@ class RolePermissions extends Page implements HasForms
             'frontdesk' => 'Front desk',
             'reports' => 'Reports',
             'team' => 'Team',
+            'approvals' => 'Approvals above the limit',
             default => ucfirst($domain),
         };
 

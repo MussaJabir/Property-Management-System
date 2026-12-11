@@ -61,6 +61,8 @@ class OperatorForm
             'maintenance-staff' => 'Maintenance staff',
             'receptionist' => 'Receptionist',
             'auditor' => 'Auditor (read only)',
+            'managing-director' => 'Managing director (all reports, approves above the limit)',
+            'technician' => 'Technician (only their assigned work orders)',
         ];
 
         $user = auth()->user();

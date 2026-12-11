@@ -3,10 +3,12 @@
 namespace App\Filament\Operator\Resources\MaintenanceRequests\Tables;
 
 use App\Filament\Operator\Resources\Materials\Tables\MaterialsTable;
+use App\Models\Client;
 use App\Models\Contractor;
 use App\Models\MaintenanceRequest;
 use App\Models\Material;
 use App\Models\User;
+use App\Support\ApprovalLimits;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -140,7 +142,9 @@ class MaintenanceRequestsTable
                     ->label(__('Approve'))
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->color('primary')
-                    ->visible(fn (MaintenanceRequest $r): bool => $r->isPending() && (auth()->user()?->can('update', $r) ?? false))
+                    ->visible(fn (MaintenanceRequest $r): bool => $r->isPending()
+                        && ! self::isTechnician()
+                        && ((auth()->user()?->can('update', $r) ?? false) || ApprovalLimits::canApproveAboveLimit(auth()->user())))
                     ->schema([
                         Select::make('contractor')
                             ->label(__('Contractor (optional)'))
@@ -165,6 +169,20 @@ class MaintenanceRequestsTable
                     ])
                     ->modalHeading(__('Approve and create a work order?'))
                     ->action(function (array $data, MaintenanceRequest $record): void {
+                        $client = Client::find($record->tenant_id);
+                        $estimate = isset($data['estimate']) ? (int) $data['estimate'] : null;
+                        if (ApprovalLimits::exceeds($client, ApprovalLimits::WORK_ORDER, $estimate)
+                            && ($refusal = ApprovalLimits::refusal(auth()->user(), $record->reported_by_user_id)) !== null) {
+                            Notification::make()->title(__('Needs a higher approval'))->body($refusal)->warning()->send();
+
+                            return;
+                        }
+                        if (! ApprovalLimits::exceeds($client, ApprovalLimits::WORK_ORDER, $estimate) && ! (auth()->user()?->can('update', $record) ?? false)) {
+                            Notification::make()->title(__('Could not approve'))->body(__('You cannot approve maintenance work.'))->danger()->send();
+
+                            return;
+                        }
+
                         try {
                             $record->approve(
                                 userId: auth()->id(),
@@ -324,9 +342,17 @@ class MaintenanceRequestsTable
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),
-                ]),
+                ])->visible(fn (): bool => ! self::isTechnician()),
             ])
             ->defaultSort('reported_at', 'desc');
+    }
+
+    /** Technicians work on assigned jobs only: no approving, no deleting. */
+    public static function isTechnician(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->hasRole('technician') && ! $user->hasAnyRole(['owner', 'manager']);
     }
 
     /** Whole shillings in the form, cents out. */

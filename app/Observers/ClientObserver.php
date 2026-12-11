@@ -37,6 +37,8 @@ class ClientObserver
         'maintenance-staff',
         'receptionist',
         'auditor',
+        'managing-director',
+        'technician',
     ];
 
     public function created(Client $client): void
