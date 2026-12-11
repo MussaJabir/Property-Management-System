@@ -2,12 +2,15 @@
 
 namespace App\Observers;
 
+use App\Models\Client;
 use App\Models\Payment;
 use App\Models\Receipt;
 use App\Notifications\PaymentReceivedNotification;
 use App\Notifications\ReceiptIssuedNotification;
 use App\Services\Payments\PaymentAllocator;
 use App\Services\ReceiptNumberGenerator;
+use App\Services\Sms\Sms;
+use App\Support\RentSms;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
@@ -77,6 +80,22 @@ class PaymentObserver
 
         $this->maybeEmail($payment, $receipt);
         $this->maybeBellNotify($payment);
+        $this->maybeText($payment, $receipt);
+    }
+
+    /** "We received …" SMS to the renter, when the workspace has it on. After the response, like the email. */
+    protected function maybeText(Payment $payment, Receipt $receipt): void
+    {
+        $client = Client::find($payment->tenant_id);
+        $renter = $payment->renter ?? $payment->invoice?->lease?->renter;
+        $phone = $renter !== null ? (string) $renter->getRawOriginal('phone') : '';
+        if ($client === null || $phone === '' || ! RentSms::enabled($client, RentSms::PAYMENT)) {
+            return;
+        }
+
+        defer(function () use ($client, $phone, $payment, $receipt): void {
+            app(Sms::class)->forClient($client, $phone, RentSms::payment($client, $payment->formatted_amount, (string) $receipt->receipt_number), 'payment_received');
+        });
     }
 
     /**

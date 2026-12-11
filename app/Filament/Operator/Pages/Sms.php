@@ -12,9 +12,11 @@ use App\Models\SuperAdminUser;
 use App\Models\User;
 use App\Notifications\SmsSenderNameRequestedNotification;
 use App\Services\Sms\SmsAllowance;
+use App\Support\RentSms;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -99,6 +101,34 @@ class Sms extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('renterSms')
+                ->label(__('SMS to renters'))
+                ->icon(Heroicon::OutlinedBellAlert)
+                ->color('gray')
+                ->visible(fn (): bool => self::isOwner())
+                ->modalHeading(__('SMS to renters'))
+                ->modalDescription(__('Sent from your approved sender name, out of your SMS each month. Rent-due SMS use the same days before as the email reminder (Settings → Billing).'))
+                ->fillForm(function (): array {
+                    $client = Client::find(auth()->user()?->tenant_id);
+
+                    return collect(RentSms::labels())->mapWithKeys(fn (string $label, string $key): array => [$key => RentSms::enabled($client, $key)])->all();
+                })
+                ->schema(collect(RentSms::labels())->map(fn (string $label, string $key) => Toggle::make($key)->label($label))->values()->all())
+                ->action(function (array $data): void {
+                    $client = Client::find(auth()->user()?->tenant_id);
+                    if ($client === null) {
+                        return;
+                    }
+
+                    $settings = $client->settings ?? [];
+                    foreach (array_keys(RentSms::labels()) as $key) {
+                        $settings[$key] = (bool) ($data[$key] ?? false);
+                    }
+                    $client->update(['settings' => $settings]);
+
+                    Notification::make()->title(__('Saved'))->success()->send();
+                }),
+
             Action::make('requestSenderName')
                 ->label(__('Ask for a sender name'))
                 ->icon(Heroicon::OutlinedIdentification)
