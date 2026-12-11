@@ -79,21 +79,23 @@ class NextSmsClient
     }
 
     /**
-     * Delivery reports not collected before (each is returned once).
+     * The delivery report of one message we sent, looked up by its ID. This
+     * never takes reports away from the account's shared report inbox, so
+     * other apps using the same NextSMS account are not affected.
      *
-     * @return list<array<string, mixed>>
+     * @return array<string, mixed>|null null while there is no result yet
      */
-    public function reports(int $size = 200): array
+    public function report(string $messageId): ?array
     {
-        $response = $this->http()->get('/api/v2/reports', ['size' => $size]);
+        $response = $this->http()->get('/api/v2/reports', ['messageId' => $messageId]);
         if (! $response->successful()) {
-            return [];
+            return null;
         }
 
         $data = json_decode($response->body(), true, 512, JSON_BIGINT_AS_STRING);
-        $results = is_array($data) ? ($data['results'] ?? []) : [];
+        $first = is_array($data) ? ($data['results'][0] ?? null) : null;
 
-        return is_array($results) ? array_values(array_filter($results, 'is_array')) : [];
+        return is_array($first) ? $first : null;
     }
 
     /** "+255 712 345 678" or "0712345678" → "255712345678". */
