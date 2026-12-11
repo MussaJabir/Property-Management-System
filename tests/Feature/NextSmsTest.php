@@ -108,14 +108,28 @@ it('records delivery from the callback, only with the right secret', function ()
         ->and($log->delivered_at?->format('H:i'))->toBe('10:15');
 });
 
-it('collects delivery reports on schedule', function () {
+it('checks delivery of its own messages by ID, never the shared report inbox', function () {
     (new SmsMessage(['purpose' => 'check', 'sender' => 'BJP TECH', 'recipient' => '255712000111', 'body' => 'Hi', 'provider_message_id' => '7391827364512378881', 'status' => 'pending']))->saveQuietly();
+    (new SmsMessage(['purpose' => 'check', 'sender' => 'BJP TECH', 'recipient' => '255712000222', 'body' => 'Old', 'provider_message_id' => '111', 'status' => 'pending']))
+        ->forceFill(['created_at' => now()->subDays(5)])->saveQuietly();
 
-    Http::fake(['messaging-service.co.tz/api/v2/reports*' => Http::sequence()
-        ->push('{"results":[{"messageId":7391827364512378881,"status":{"groupName":"UNDELIVERABLE","name":"UNDELIVERABLE"}}]}', 200, ['Content-Type' => 'application/json'])
-        ->push(['results' => []])]);
+    Http::fake(['messaging-service.co.tz/api/v2/reports*' => Http::response(
+        '{"results":[{"messageId":7391827364512378881,"status":{"groupName":"UNDELIVERABLE","name":"UNDELIVERABLE"}}]}', 200, ['Content-Type' => 'application/json'],
+    )]);
 
     $this->artisan('sms:fetch-reports')->assertSuccessful();
 
-    expect(SmsMessage::query()->withoutGlobalScopes()->sole()->status)->toBe('failed');
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'messageId=7391827364512378881'));
+    expect(SmsMessage::query()->withoutGlobalScopes()->where('provider_message_id', '7391827364512378881')->sole()->status)->toBe('failed');
+});
+
+it('does not check delivery in test mode', function () {
+    config(['services.nextsms.test_mode' => true]);
+    (new SmsMessage(['purpose' => 'check', 'sender' => 'BJP TECH', 'recipient' => '1', 'body' => 'Hi', 'provider_message_id' => '5', 'status' => 'pending']))->saveQuietly();
+    Http::fake();
+
+    $this->artisan('sms:fetch-reports')->assertSuccessful();
+
+    Http::assertNothingSent();
 });
