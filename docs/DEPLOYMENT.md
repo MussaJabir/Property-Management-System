@@ -160,7 +160,7 @@ PMS or short-lived signed links.
 
 The super-admin panel runs on its own host so its login is not on the client site:
 
-1. Cloudflare DNS: an `A` record `console` → the server IP (proxied, like `pms`).
+1. DNS (cPanel Zone Editor, duhosting.tz): an `A` record `console` → the server IP (2.31.90.61), TTL 300, like `pms`.
 2. Server `.env`: `ADMIN_DOMAIN=console.bjptechnologies.co.tz`.
 3. Restart the stack (`docker compose -f docker-compose.production.yml -f docker-compose.caddy.yml up -d`): Caddy gets the certificate, the panel moves to the root of that host, and `/admin` on the main site returns 404.
 
