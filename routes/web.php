@@ -45,11 +45,6 @@ Route::get('r/{code}', OpenRequestController::class)
 // Privacy policy (public; also the link the Play Store listing points to).
 Route::view('privacy', 'privacy')->name('privacy');
 
-// With the super-admin panel on its own host, /admin on this site is closed.
-if (filled(config('app.admin_domain'))) {
-    Route::any('admin/{path?}', fn () => abort(404))->where('path', '.*');
-}
-
 // NextSMS delivery callback: server to server, no session or CSRF.
 Route::post('webhooks/nextsms/{secret}', NextSmsCallbackController::class)
     ->withoutMiddleware([ValidateCsrfToken::class])

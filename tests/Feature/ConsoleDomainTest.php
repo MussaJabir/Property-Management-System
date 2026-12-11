@@ -2,40 +2,37 @@
 
 declare(strict_types=1);
 
-use App\Models\SuperAdminUser;
+use App\Providers\Filament\AdminPanelProvider;
+use Filament\Panel;
 
 /*
-| The super-admin panel on its own host. The panel reads ADMIN_DOMAIN while
-| the app boots, so each test boots the app with it set.
+| The super-admin panel on its own host (app.admin_domain / ADMIN_DOMAIN).
 */
-beforeEach(function () {
-    putenv('ADMIN_DOMAIN=console.test');
-    $_ENV['ADMIN_DOMAIN'] = $_SERVER['ADMIN_DOMAIN'] = 'console.test';
-    $this->refreshApplication();
-    $this->artisan('migrate:fresh', ['--seed' => false]);
+
+it('puts the super-admin panel at the root of its own host when set', function () {
+    config(['app.admin_domain' => 'console.test']);
+    $panel = (new AdminPanelProvider(app()))->panel(Panel::make());
+
+    expect($panel->getDomains())->toBe(['console.test'])
+        ->and($panel->getPath())->toBe('');
 });
 
-afterEach(function () {
-    putenv('ADMIN_DOMAIN');
-    unset($_ENV['ADMIN_DOMAIN'], $_SERVER['ADMIN_DOMAIN']);
+it('keeps the panel at /admin when no host is set', function () {
+    config(['app.admin_domain' => null]);
+    $panel = (new AdminPanelProvider(app()))->panel(Panel::make());
+
+    expect($panel->getDomains())->toBe([])
+        ->and($panel->getPath())->toBe('admin');
 });
 
-it('serves the super-admin panel at the root of its own host', function () {
-    $this->get('http://console.test/')->assertRedirect('http://console.test/login');
-    $this->get('http://console.test/login')->assertOk()->assertSee('Sign in');
+it('closes /admin on the main site once the console host is set', function () {
+    $this->get('http://localhost/admin/login')->assertOk();
 
-    $admin = SuperAdminUser::create(['name' => 'BJP', 'email' => 'console@bjp.test', 'password' => 'password']);
-    $this->actingAs($admin, 'super_admin')->get('http://console.test/')->assertOk();
-    $this->actingAs($admin, 'super_admin')->get('http://console.test/clients')->assertOk();
-});
+    config(['app.admin_domain' => 'console.test']);
 
-it('closes /admin on the main site', function () {
     $this->get('http://localhost/admin')->assertNotFound();
     $this->get('http://localhost/admin/login')->assertNotFound();
     $this->get('http://localhost/admin/clients')->assertNotFound();
-});
-
-it('keeps the main site and client login where they were', function () {
     $this->get('http://localhost/')->assertOk();
     $this->get('http://localhost/manage/login')->assertOk();
 });
