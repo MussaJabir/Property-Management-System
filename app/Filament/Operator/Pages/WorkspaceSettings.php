@@ -11,6 +11,7 @@ use App\Models\Subscription;
 use App\Services\Payments\Selcom\SelcomClient;
 use App\Services\Plans\PlanUsage;
 use App\Services\RentInvoiceGenerator;
+use App\Support\ApprovalLimits;
 use App\Support\RentReminders;
 use App\Support\RequestAlerts;
 use App\Support\TwoStepLogin;
@@ -113,6 +114,8 @@ class WorkspaceSettings extends Page implements HasForms
             'default_locale' => $this->client->settings['default_locale'] ?? 'en',
             'auto_invoices' => RentInvoiceGenerator::enabledFor($this->client),
             RentReminders::SETTING => RentReminders::daysFor($this->client),
+            ApprovalLimits::EXPENSE => self::wholeMoney(ApprovalLimits::limit($this->client, ApprovalLimits::EXPENSE)),
+            ApprovalLimits::WORK_ORDER => self::wholeMoney(ApprovalLimits::limit($this->client, ApprovalLimits::WORK_ORDER)),
             'request_email' => RequestAlerts::emailEnabled($this->client),
             'request_sms' => (bool) ($this->client->settings['request_sms'] ?? false),
             'request_sms_numbers' => array_map(RequestAlerts::display(...), RequestAlerts::smsNumbers($this->client)),
@@ -228,6 +231,22 @@ class WorkspaceSettings extends Page implements HasForms
                                     ->selectablePlaceholder(false)
                                     ->native(false)
                                     ->helperText(__('One email per unpaid invoice, to the renter\'s email or portal account.')),
+
+                                TextInput::make(ApprovalLimits::EXPENSE)
+                                    ->label(__('Expenses above this need approval'))
+                                    ->prefix('TZS')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->placeholder(__('No limit'))
+                                    ->helperText(__('By the owner or a managing director, never the person who recorded it. Leave empty for no limit.')),
+
+                                TextInput::make(ApprovalLimits::WORK_ORDER)
+                                    ->label(__('Work orders estimated above this need approval'))
+                                    ->prefix('TZS')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->placeholder(__('No limit'))
+                                    ->helperText(__('By the owner or a managing director, never the person who reported it. Leave empty for no limit.')),
                             ]),
 
                         Tab::make(__('Alerts'))
@@ -547,6 +566,10 @@ class WorkspaceSettings extends Page implements HasForms
         $settings['default_locale'] = $data['default_locale'] ?? 'en';
         $settings['auto_invoices'] = (bool) ($data['auto_invoices'] ?? true);
         $settings[RentReminders::SETTING] = (int) ($data[RentReminders::SETTING] ?? RentReminders::DEFAULT_DAYS);
+        foreach ([ApprovalLimits::EXPENSE, ApprovalLimits::WORK_ORDER] as $limitKey) {
+            $value = $data[$limitKey] ?? null;
+            $settings[$limitKey] = is_numeric($value) && (float) $value > 0 ? (int) round(((float) $value) * 100) : null;
+        }
         $settings['request_email'] = (bool) ($data['request_email'] ?? true);
         $settings['request_sms'] = (bool) ($data['request_sms'] ?? false);
         if (array_key_exists('request_sms_numbers', $data)) {
@@ -592,5 +615,11 @@ class WorkspaceSettings extends Page implements HasForms
             ->title('Settings saved')
             ->success()
             ->send();
+    }
+
+    /** Cents to whole money for the form; null stays empty. */
+    private static function wholeMoney(?int $cents): ?int
+    {
+        return $cents === null ? null : intdiv($cents, 100);
     }
 }

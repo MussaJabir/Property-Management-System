@@ -72,6 +72,13 @@ class MaintenanceRequestResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['unit.property', 'reportedBy', 'assignedTo', 'contractor']);
+        $query = parent::getEloquentQuery()->with(['unit.property', 'reportedBy', 'assignedTo', 'contractor']);
+
+        // Technicians see and work on only the jobs assigned to them.
+        if (MaintenanceRequestsTable::isTechnician()) {
+            $query->where('assigned_to_user_id', auth()->id());
+        }
+
+        return $query;
     }
 }

@@ -3,7 +3,7 @@
 use App\Models\Client;
 use Spatie\Permission\Models\Role;
 
-it('auto-seeds six default roles when a client is created', function () {
+it('auto-seeds eight default roles when a client is created', function () {
     $client = Client::create([
         'slug' => 'rolecheck',
         'name' => 'Role Check Ltd',
@@ -16,8 +16,8 @@ it('auto-seeds six default roles when a client is created', function () {
         ->all();
 
     expect($roleNames)
-        ->toContain('owner', 'manager', 'accountant', 'maintenance-staff', 'receptionist', 'auditor')
-        ->and(count($roleNames))->toBe(6);
+        ->toContain('owner', 'manager', 'accountant', 'maintenance-staff', 'receptionist', 'auditor', 'managing-director', 'technician')
+        ->and(count($roleNames))->toBe(8);
 });
 
 it('keeps roles scoped per client (no cross-client leakage)', function () {
@@ -33,6 +33,6 @@ it('keeps roles scoped per client (no cross-client leakage)', function () {
         'status' => 'active',
     ]);
 
-    expect(Role::where('tenant_id', $clientA->id)->count())->toBe(6);
-    expect(Role::where('tenant_id', $clientB->id)->count())->toBe(6);
+    expect(Role::where('tenant_id', $clientA->id)->count())->toBe(8);
+    expect(Role::where('tenant_id', $clientB->id)->count())->toBe(8);
 });
