@@ -1,9 +1,8 @@
 @props(['title' => null, 'description' => null, 'image' => null, 'url' => null, 'phoneHeader' => true])
 
 @php
-    $whatsapp = 'https://wa.me/'.config('services.bjp.whatsapp').'?text='.rawurlencode(__('marketplace.cta_whatsapp_text'));
-    $pageTitle = ($title ?? __('marketplace.title')).' · PMS';
-    $shareTitle = ($title ?? __('marketplace.headline')).' · PMS';
+    $pageTitle = ($title ?? __('marketplace.title')).' · '.\App\Support\Kupanga::NAME;
+    $shareTitle = ($title ?? __('marketplace.headline')).' · '.\App\Support\Kupanga::NAME;
     $shareDescription = $description ?: __('marketplace.meta_description');
     $pageUrl = $url ?? route('marketplace.browse');
     // Landlords open the app here too: one tap to their dashboard.
@@ -21,7 +20,7 @@
     <meta name="description" content="{{ $shareDescription }}">
     <link rel="canonical" href="{{ $pageUrl }}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="PMS">
+    <meta property="og:site_name" content="{{ \App\Support\Kupanga::NAME }}">
     <meta property="og:title" content="{{ $shareTitle }}">
     <meta property="og:description" content="{{ $shareDescription }}">
     <meta property="og:url" content="{{ $pageUrl }}">
@@ -49,12 +48,13 @@
 <header @class(['border-b border-slate-100', 'max-md:hidden' => ! $phoneHeader])>
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
         <a href="{{ route('marketplace.browse') }}" class="flex shrink-0 items-center gap-2 text-slate-900 sm:gap-2.5">
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-sm font-extrabold text-white">P</span>
-            <span class="text-lg font-extrabold">PMS</span>
+            {{-- Text wordmark until the Kupanga logo is ready. --}}
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-sm font-extrabold text-white">K</span>
+            <span class="text-lg font-extrabold leading-tight">Kupanga<span class="max-sm:hidden"> Tanzania</span></span>
             <span class="hidden text-sm font-medium text-slate-500 sm:inline">{{ __('marketplace.find_a_place') }}</span>
         </a>
         <nav class="flex items-center gap-2.5 whitespace-nowrap text-sm font-semibold sm:gap-4">
-            <a href="{{ route('home') }}" class="hidden text-slate-700 hover:text-slate-900 sm:inline">{{ __('marketplace.for_landlords') }}</a>
+            <a href="{{ \App\Support\Kupanga::mainUrl() }}" class="hidden text-slate-700 hover:text-slate-900 sm:inline">{{ __('marketplace.for_landlords') }}</a>
             @if ($signedIn)
                 <a href="{{ route('filament.operator.pages.dashboard') }}" class="inline-flex min-h-[44px] items-center gap-1.5 text-slate-800 hover:text-slate-950">
                     <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -76,7 +76,7 @@
                     <button type="submit" name="locale" value="sw" class="cursor-pointer text-slate-700 hover:text-slate-900">Kiswahili</button>
                 @endif
             </form>
-            <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-teal-300 px-3 py-2.5 text-[13px] text-teal-800 sm:px-3.5 sm:text-sm hover:bg-teal-50 sm:border-transparent sm:bg-teal-700 sm:text-white sm:hover:bg-teal-800">{{ __('marketplace.list_property') }}</a>
+            <a href="{{ \App\Support\Kupanga::mainUrl('list-your-house') }}" class="whitespace-nowrap rounded-full border border-teal-300 px-3 py-2.5 text-[13px] text-teal-800 sm:px-3.5 sm:text-sm hover:bg-teal-50 sm:border-transparent sm:bg-teal-700 sm:text-white sm:hover:bg-teal-800">{{ __('marketplace.list_property') }}</a>
         </nav>
     </div>
 </header>

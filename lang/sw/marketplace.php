@@ -1,12 +1,12 @@
 <?php
 
-// Soko la PMS (/browse). Weka sawa na lang/en/marketplace.php.
+// Kupanga Tanzania: utafutaji wa nyumba (/browse, au anwani yake). Weka sawa na lang/en/marketplace.php.
 
 return [
     'title' => 'Tafuta chumba au nyumba ya kupanga',
     'meta_description' => 'Vyumba, nyumba na fremu za biashara za kupanga Tanzania, moja kwa moja kutoka kwa wenye nyumba. Bila gharama za dalali.',
     'headline' => 'Ona nyumba bila kulipa dalali',
-    'intro' => 'Vyumba, nyumba na fremu za biashara kutoka kwa wenye nyumba wanaotumia PMS. Wasiliana na mwenye nyumba moja kwa moja. Bila gharama za dalali.',
+    'intro' => 'Vyumba, nyumba na fremu za biashara moja kwa moja kutoka kwa wenye nyumba. Wasiliana na mwenye nyumba moja kwa moja. Bila gharama za dalali.',
     'find_a_place' => 'Tafuta mahali',
     'for_landlords' => 'Kwa wenye nyumba',
     'list_property' => 'Tangaza nyumba yako',
@@ -33,19 +33,19 @@ return [
     'count_in' => 'Mahali :count :area|Mahali :count :area',
     'featured' => 'Imeangaziwa',
     'demo' => 'Mfano',
-    'demo_note' => 'Tangazo la mfano, haliwezi kuhifadhiwa. Linaonyesha jinsi chumba kinavyoonekana kwenye PMS.',
+    'demo_note' => 'Tangazo la mfano, haliwezi kuhifadhiwa. Linaonyesha jinsi chumba kinavyoonekana kwenye Kupanga Tanzania.',
     'listed_by' => 'Imetangazwa na :name',
     'view_room' => 'Angalia chumba',
     'share' => 'Shiriki kwenye WhatsApp',
-    'share_text' => ':title, :price. Kiangalie kwenye PMS: :url',
+    'share_text' => ':title, :price. Kiangalie kwenye Kupanga Tanzania: :url',
     'popular_areas' => 'Maeneo maarufu',
     'empty_title' => 'Hakuna mahali panapolingana bado',
     'empty_body' => 'Jaribu eneo lingine au ondoa kichujio. Vyumba vipya huongezwa wenye nyumba wanapovitangaza.',
     'cta_title' => 'Una vyumba, nyumba au fremu za kupangisha?',
     'cta_body' => 'Simamia kodi, wageni na malipo kwa PMS. Vyumba vyako vilivyo wazi vinaonekana hapa kwa wapangaji, bila gharama ya ziada kwenye kifurushi chochote cha kulipia.',
     'cta_button' => 'Ongea nasi kwenye WhatsApp',
-    'cta_whatsapp_text' => 'Habari BJP Technologies, ningependa kutangaza nyumba yangu kwenye PMS.',
-    'footer' => 'Bidhaa ya BJP Technologies · Dar es Salaam',
+    'cta_whatsapp_text' => 'Habari BJP Technologies, ningependa kutangaza nyumba yangu kwenye Kupanga Tanzania.',
+    'footer' => 'Kupanga Tanzania na BJP Technologies (T) Limited · Dar es Salaam',
     'reviews' => ':score kati ya 5 kutoka maoni :count',
 
     // Ukurasa wa chumba (/browse/{client}/{room}).
@@ -65,7 +65,7 @@ return [
     'more_near' => 'Nyumba zaidi :area',
     'more_places' => 'Nyumba zaidi',
     'see_all_in' => 'Ona zote :area',
-    'room_whatsapp_text' => 'Habari, nimeona :room kwenye PMS. Iko wazi?',
+    'room_whatsapp_text' => 'Habari, nimeona :room kwenye Kupanga Tanzania. Iko wazi?',
     'places_by' => 'Nyumba za :name',
     'show_everyone' => 'Onyesha nyumba za wenye nyumba wote',
     'landlord_login' => 'Ingia (mwenye nyumba)',
