@@ -206,7 +206,7 @@ class Marketplace extends Page implements HasTable
 
     private function demoHidden(): bool
     {
-        return (bool) SystemSetting::value(ListingSearch::HIDE_DEMO_SETTING, false);
+        return ListingSearch::demoHidden();
     }
 
     /** @var Collection<int, string>|null */

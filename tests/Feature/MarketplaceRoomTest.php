@@ -65,7 +65,7 @@ it('opens a listed room inside the marketplace with the landlord and the booking
         ->assertSee('2 places listed')
         ->assertSee('Back to results')
         ->assertSee('/browse?landlord=njiro', false)
-        ->assertSee('<meta property="og:title" content="R101 · Njiro Court · PMS">', false)
+        ->assertSee('<meta property="og:title" content="R101 · Njiro Court · Kupanga Tanzania">', false)
         ->assertSee('<meta property="og:url" content="'.route('marketplace.room', ['tenant' => 'njiro', 'unit' => $unit->id]).'">', false)
         ->assertSeeLivewire('public.request-booking');
 });

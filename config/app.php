@@ -75,6 +75,14 @@ return [
     'admin_domain' => env('ADMIN_DOMAIN'),
 
     /*
+    | Kupanga Tanzania, the public house search, on its own host (e.g.
+    | kupanga.bjptechnologies.co.tz). Set in production: house search lives
+    | at the root of that host and the old /browse links forward there.
+    | Unset (local dev, tests): house search stays at /browse.
+    */
+    'kupanga_domain' => env('KUPANGA_DOMAIN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
