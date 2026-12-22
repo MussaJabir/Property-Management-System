@@ -181,7 +181,8 @@ class MyHouseResource extends Resource
                     ->description(fn (Unit $record): string => (string) $record->property?->location?->region),
                 TextColumn::make('rent_amount')
                     ->label(__('kupanga.rent'))
-                    ->formatStateUsing(fn (?int $state): string => 'TZS '.number_format(((int) $state) / 100)),
+                    ->formatStateUsing(fn (?int $state): string => 'TZS '.number_format(((int) $state) / 100))
+                    ->description(fn (Unit $record): string => __('kupanga.taps', ['calls' => $record->call_taps, 'whatsapp' => $record->whatsapp_taps])),
                 TextColumn::make('status')
                     ->label(__('kupanga.status'))
                     ->badge()

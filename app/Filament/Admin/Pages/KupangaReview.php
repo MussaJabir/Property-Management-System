@@ -100,6 +100,10 @@ class KupangaReview extends Page implements HasTable
                         default => 'warning',
                     })
                     ->description(fn (Unit $record): ?string => $record->review_note),
+                TextColumn::make('call_taps')
+                    ->label('Calls / WhatsApp')
+                    ->formatStateUsing(fn (Unit $record): string => $record->call_taps.' / '.$record->whatsapp_taps)
+                    ->sortable(),
                 TextColumn::make('updated_at')
                     ->label('Sent')
                     ->since()

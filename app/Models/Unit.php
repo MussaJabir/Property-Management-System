@@ -39,6 +39,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $review_status Kupanga review: pending, approved, rejected (null = not reviewed)
  * @property string|null $review_note
  * @property Carbon|null $reviewed_at
+ * @property int $call_taps Kupanga: renters who tapped Call
+ * @property int $whatsapp_taps Kupanga: renters who tapped WhatsApp
  * @property int|null $nightly_rate
  * @property bool $on_marketplace
  * @property Carbon|null $featured_until
