@@ -96,4 +96,17 @@ return [
     'report_say_more' => 'Tell us what is wrong.',
     'report_too_many' => 'Too many reports from this device. Try again later.',
     'taps' => ':calls calls · :whatsapp WhatsApp',
+
+    // 30-day listings and upgrade
+    'live_until' => 'Live until :date',
+    'expired_help' => 'Its 30 days are over. Renew to show it again.',
+    'renew' => 'Renew 30 days',
+    'renewed' => 'Renewed. Live until :date.',
+    'sms_expiring' => 'Kupanga Tanzania: your house (:house) comes off the search on :date. Renew it for 30 more days: :url',
+    'upgrade' => 'Get the full PMS',
+    'upgrade_heading' => 'Manage your rentals with PMS',
+    'upgrade_body' => 'PMS keeps your renters, leases, rent invoices, receipts and SMS reminders in one place. Send a request and the BJP team will call you to set it up.',
+    'upgrade_confirm' => 'Ask BJP to call me',
+    'upgrade_sent' => 'Request sent. The BJP team will call you.',
+    'upgrade_already' => 'We already have your request. The BJP team will call you.',
 ];

@@ -96,4 +96,17 @@ return [
     'report_say_more' => 'Tueleze tatizo ni nini.',
     'report_too_many' => 'Ripoti nyingi mno kutoka kifaa hiki. Jaribu tena baadaye.',
     'taps' => 'Simu :calls · WhatsApp :whatsapp',
+
+    // 30-day listings and upgrade
+    'live_until' => 'Inaonekana hadi :date',
+    'expired_help' => 'Siku 30 zimeisha. Ongeza muda ili ionekane tena.',
+    'renew' => 'Ongeza siku 30',
+    'renewed' => 'Imeongezwa. Inaonekana hadi :date.',
+    'sms_expiring' => 'Kupanga Tanzania: nyumba yako (:house) itaondoka kwenye utafutaji tarehe :date. Iongezee siku 30: :url',
+    'upgrade' => 'Pata mfumo kamili wa PMS',
+    'upgrade_heading' => 'Simamia nyumba zako kwa PMS',
+    'upgrade_body' => 'PMS inaweka wapangaji, mikataba, ankara za kodi, risiti na vikumbusho vya SMS sehemu moja. Tuma ombi na timu ya BJP itakupigia kukuwekea.',
+    'upgrade_confirm' => 'BJP inipigie',
+    'upgrade_sent' => 'Ombi limetumwa. Timu ya BJP itakupigia.',
+    'upgrade_already' => 'Tumeshapokea ombi lako. Timu ya BJP itakupigia.',
 ];
