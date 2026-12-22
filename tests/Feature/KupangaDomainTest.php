@@ -11,15 +11,19 @@ use App\Models\Unit;
 use App\Services\Marketplace\ListingSearch;
 use App\Support\Kupanga;
 use Database\Seeders\PlanSeeder;
+use Illuminate\Support\Env;
 use Stancl\Tenancy\Facades\Tenancy;
 
 /*
 | Kupanga Tanzania: house search on its own host (KUPANGA_DOMAIN).
 | Routes are registered at boot, so each test boots the app again with the
-| host set, then restores the environment afterwards.
+| host set, then restores the environment afterwards. The env repository is
+| reset first: otherwise a KUPANGA_DOMAIN= line in .env (CI copies
+| .env.example) would overwrite the test's value on the second boot.
 */
 
 beforeEach(function () {
+    Env::enablePutenv();
     putenv('KUPANGA_DOMAIN=kupanga.test');
     $_ENV['KUPANGA_DOMAIN'] = $_SERVER['KUPANGA_DOMAIN'] = 'kupanga.test';
 
@@ -34,6 +38,7 @@ afterEach(function () {
     Tenancy::end();
     putenv('KUPANGA_DOMAIN');
     unset($_ENV['KUPANGA_DOMAIN'], $_SERVER['KUPANGA_DOMAIN']);
+    Env::enablePutenv();
 });
 
 /** One active client on Pro with a listed vacant room. */
