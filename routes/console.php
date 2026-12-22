@@ -56,3 +56,9 @@ Schedule::command('payments:check-selcom')
     ->everyThreeMinutes()
     ->withoutOverlapping()
     ->runInBackground();
+
+// Kupanga Tanzania: listings last 30 days; remind owners 3 days before.
+Schedule::command('kupanga:remind-expiring')
+    ->dailyAt('09:00')
+    ->withoutOverlapping()
+    ->runInBackground();

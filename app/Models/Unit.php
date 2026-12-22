@@ -39,6 +39,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $review_status Kupanga review: pending, approved, rejected (null = not reviewed)
  * @property string|null $review_note
  * @property Carbon|null $reviewed_at
+ * @property Carbon|null $listed_until Kupanga: off the search after this (null = no expiry)
+ * @property Carbon|null $expiry_reminded_at
  * @property int $call_taps Kupanga: renters who tapped Call
  * @property int $whatsapp_taps Kupanga: renters who tapped WhatsApp
  * @property int|null $nightly_rate
@@ -90,6 +92,9 @@ class Unit extends Model implements HasMedia
     public const REVIEW_APPROVED = 'approved';
 
     public const REVIEW_REJECTED = 'rejected';
+
+    /** Days a Kupanga listing stays up after approval or renewal. */
+    public const KUPANGA_LISTING_DAYS = 30;
 
     public const BILLING_MONTHLY = 'monthly';
 
@@ -158,6 +163,8 @@ class Unit extends Model implements HasMedia
             'on_marketplace' => 'boolean',
             'featured_until' => 'datetime',
             'reviewed_at' => 'datetime',
+            'listed_until' => 'datetime',
+            'expiry_reminded_at' => 'datetime',
         ];
     }
 
@@ -423,10 +430,15 @@ class Unit extends Model implements HasMedia
      */
     public function scopeListedPublicly(Builder $query): Builder
     {
-        // A house waiting for Kupanga review, or turned down, stays private.
+        // A house waiting for Kupanga review, turned down, or past its 30
+        // days stays private.
         $query->where(fn (Builder $q) => $q
             ->whereNull($query->qualifyColumn('review_status'))
-            ->orWhere($query->qualifyColumn('review_status'), self::REVIEW_APPROVED));
+            ->orWhere(fn (Builder $approved) => $approved
+                ->where($query->qualifyColumn('review_status'), self::REVIEW_APPROVED)
+                ->where(fn (Builder $live) => $live
+                    ->whereNull($query->qualifyColumn('listed_until'))
+                    ->orWhere($query->qualifyColumn('listed_until'), '>', now()))));
 
         return $query->where(fn (Builder $q) => $q
             ->where('status', self::STATUS_VACANT)
@@ -434,6 +446,23 @@ class Unit extends Model implements HasMedia
                 ->where('status', self::STATUS_OCCUPIED)
                 ->whereIn('rental_mode', [self::RENTAL_SHORT_STAY, self::RENTAL_BOTH])
                 ->whereDoesntHave('leases', fn (Builder $lease) => $lease->where('status', Lease::STATUS_ACTIVE))));
+    }
+
+    /** Kupanga: put the house up for another 30 days from now. */
+    public function renewKupangaListing(): void
+    {
+        $this->forceFill([
+            'listed_until' => now()->addDays(self::KUPANGA_LISTING_DAYS),
+            'expiry_reminded_at' => null,
+        ])->save();
+    }
+
+    /** Kupanga: approved, but its 30 days are over. */
+    public function kupangaListingExpired(): bool
+    {
+        return $this->review_status === self::REVIEW_APPROVED
+            && $this->listed_until !== null
+            && $this->listed_until->isPast();
     }
 
     /** The client (landlord workspace) this unit belongs to. */

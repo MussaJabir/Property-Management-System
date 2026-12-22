@@ -18,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -189,13 +190,29 @@ class MyHouseResource extends Resource
                     ->formatStateUsing(fn (Unit $record): string => __('kupanga.status_'.self::publicState($record)))
                     ->color(fn (Unit $record): string => match (self::publicState($record)) {
                         'live' => 'success',
-                        'pending' => 'warning',
+                        'pending', 'expired' => 'warning',
                         'rejected' => 'danger',
                         default => 'gray',
                     })
-                    ->description(fn (Unit $record): ?string => $record->review_status === Unit::REVIEW_REJECTED ? $record->review_note : null),
+                    ->description(fn (Unit $record): ?string => match (self::publicState($record)) {
+                        'rejected' => $record->review_note,
+                        'live' => $record->listed_until ? __('kupanga.live_until', ['date' => $record->listed_until->format('d/m/Y')]) : null,
+                        'expired' => __('kupanga.expired_help'),
+                        default => null,
+                    }),
             ])
             ->recordActions([
+                Action::make('renew')
+                    ->label(__('kupanga.renew'))
+                    ->icon(Heroicon::OutlinedArrowPathRoundedSquare)
+                    ->color('success')
+                    ->visible(fn (Unit $record): bool => self::canRenew($record))
+                    ->action(function (Unit $record): void {
+                        $record->renewKupangaListing();
+                        Notification::make()->success()
+                            ->title(__('kupanga.renewed', ['date' => $record->listed_until?->format('d/m/Y')]))
+                            ->send();
+                    }),
                 EditAction::make(),
                 Action::make('markRented')
                     ->label(__('kupanga.mark_rented'))
@@ -212,6 +229,15 @@ class MyHouseResource extends Resource
             ->emptyStateDescription(__('kupanga.empty_body'));
     }
 
+    /** Approved, vacant, and ending within a week (or already ended). */
+    public static function canRenew(Unit $unit): bool
+    {
+        return $unit->review_status === Unit::REVIEW_APPROVED
+            && $unit->status === Unit::STATUS_VACANT
+            && $unit->listed_until !== null
+            && $unit->listed_until->lte(now()->addDays(7));
+    }
+
     /** What the owner should know about a house: pending, rejected, rented or live. */
     public static function publicState(Unit $unit): string
     {
@@ -219,6 +245,7 @@ class MyHouseResource extends Resource
             $unit->review_status === Unit::REVIEW_PENDING => 'pending',
             $unit->review_status === Unit::REVIEW_REJECTED => 'rejected',
             $unit->status !== Unit::STATUS_VACANT => 'rented',
+            $unit->kupangaListingExpired() => 'expired',
             default => 'live',
         };
     }

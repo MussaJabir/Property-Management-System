@@ -23,7 +23,8 @@ class ListingReview
             'review_status' => Unit::REVIEW_APPROVED,
             'review_note' => null,
             'reviewed_at' => now(),
-        ])->save();
+        ]);
+        $unit->renewKupangaListing();
 
         $this->tell($unit, 'kupanga.sms_approved', [
             'url' => route('marketplace.room', ['tenant' => $unit->tenant_id, 'unit' => $unit->getKey()]),
@@ -44,7 +45,7 @@ class ListingReview
     }
 
     /** @param  array<string, string>  $replace */
-    private function tell(Unit $unit, string $key, array $replace): void
+    public function tell(Unit $unit, string $key, array $replace): void
     {
         $client = Client::query()->find($unit->tenant_id);
         $owner = User::query()
