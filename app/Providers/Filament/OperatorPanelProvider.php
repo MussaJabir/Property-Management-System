@@ -7,6 +7,7 @@ use App\Filament\Operator\Navigation\NavGroup;
 use App\Filament\Operator\Pages\Auth\EditOperatorProfile;
 use App\Filament\Operator\Pages\Dashboard;
 use App\Filament\Operator\Pages\SendFeedback;
+use App\Filament\Operator\Resources\MyHouses\MyHouseResource;
 use App\Filament\Operator\Widgets\CollectionsChartWidget;
 use App\Filament\Operator\Widgets\ComingUpWidget;
 use App\Filament\Operator\Widgets\FrontDeskTodayWidget;
@@ -20,6 +21,8 @@ use App\Http\Middleware\EnsureTenantActive;
 use App\Http\Middleware\EnsureTwoStepLoginWhenRequired;
 use App\Http\Middleware\ForceOperatorPasswordChange;
 use App\Http\Middleware\InitializeTenancyByUser;
+use App\Http\Middleware\KeepListingOwnersToMyHouses;
+use App\Support\ListingOnly;
 use App\Support\TwoStepLogin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\GoogleFontProvider;
@@ -28,6 +31,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
+use Filament\Navigation\NavigationBuilder;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -107,6 +111,11 @@ class OperatorPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('15rem')
             ->navigationGroups(NavGroup::class)
+            // Owners on the free Listing plan (Kupanga Tanzania) get one menu
+            // item, "My houses"; everyone else the full menu.
+            ->navigation(fn (NavigationBuilder $builder): NavigationBuilder|bool => ListingOnly::forCurrentUser()
+                ? $builder->items(MyHouseResource::getNavigationItems())
+                : true)
             ->globalSearchKeyBindings(['/', 'mod+k'])
             // The menu was regrouped (Oct 2026). Browsers remember folded
             // groups by label, so clear that memory once to show the new
@@ -195,6 +204,8 @@ class OperatorPanelProvider extends PanelProvider
                 // (runs after tenancy is initialized above).
                 EnsureTenantActive::class,
                 ForceOperatorPasswordChange::class,
+                // Listing-plan owners: "My houses" only.
+                KeepListingOwnersToMyHouses::class,
             ]);
     }
 }
