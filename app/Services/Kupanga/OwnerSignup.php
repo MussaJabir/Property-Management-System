@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Kupanga;
 
+use App\Models\BlockedPhone;
 use App\Models\Client;
 use App\Models\Plan;
 use App\Models\User;
@@ -57,10 +58,11 @@ class OwnerSignup
     /** Whether a staff or owner account already uses this phone. */
     public static function phoneTaken(string $phone): bool
     {
-        return User::query()
-            ->where('type', User::TYPE_OPERATOR)
-            ->where('phone', $phone)
-            ->exists();
+        return BlockedPhone::isBlocked($phone)
+            || User::query()
+                ->where('type', User::TYPE_OPERATOR)
+                ->where('phone', $phone)
+                ->exists();
     }
 
     /**

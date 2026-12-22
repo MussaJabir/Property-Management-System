@@ -77,4 +77,23 @@ return [
     'status_rejected' => 'Not approved',
     'sms_approved' => 'Kupanga Tanzania: your house (:house) is now live for renters. :url',
     'sms_rejected' => 'Kupanga Tanzania: your house (:house) was not approved: :reason. Fix it in My houses and save to send it again.',
+
+    // Room page: contact the owner, report a house
+    'contact_owner_intro' => 'Talk to the owner directly. No agent, no viewing fee.',
+    'call_owner' => 'Call the owner',
+    'whatsapp_owner' => 'WhatsApp the owner',
+    'report_link' => 'Report this house',
+    'report_question' => 'What is wrong?',
+    'report_reason_fake' => 'It looks fake or the photos are not this house',
+    'report_reason_broker' => 'It is a broker (dalali), not the owner',
+    'report_reason_rented' => 'It is already rented',
+    'report_reason_other' => 'Something else',
+    'report_note' => 'Tell us more (optional)',
+    'report_phone' => 'Your phone, if we may call you (optional)',
+    'report_send' => 'Send report',
+    'report_thanks' => 'Thank you. Our team will check this house.',
+    'report_pick_reason' => 'Choose what is wrong.',
+    'report_say_more' => 'Tell us what is wrong.',
+    'report_too_many' => 'Too many reports from this device. Try again later.',
+    'taps' => ':calls calls · :whatsapp WhatsApp',
 ];

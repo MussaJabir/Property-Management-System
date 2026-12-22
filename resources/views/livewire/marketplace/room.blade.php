@@ -12,6 +12,14 @@
     $photos = $gallery->values();
     $cover = $unit->coverImageUrl('card');
     $whatsapp = $client->whatsappUrl(__('marketplace.room_whatsapp_text', ['room' => $unit->publicTitle()]));
+    // Kupanga owners (free Listing plan) have no inbox for enquiries:
+    // renters call or WhatsApp them, through counted links.
+    $ownerHouse = \App\Support\ListingOnly::client($client);
+    $contactUrl = fn (string $channel): string => route('marketplace.contact', ['tenant' => $client->slug, 'unit' => $unit->id, 'channel' => $channel]);
+    $call = $ownerHouse && \App\Http\Controllers\Kupanga\ContactOwnerController::telUrl($client) ? $contactUrl('call') : null;
+    if ($ownerHouse && $whatsapp) {
+        $whatsapp = $contactUrl('whatsapp');
+    }
     $shareUrl = route('marketplace.room', ['tenant' => $client->slug, 'unit' => $unit->id]);
     $share = 'https://wa.me/?text='.rawurlencode(__('marketplace.share_text', [
         'title' => $unit->publicTitle(),
@@ -72,7 +80,11 @@
 
     {{-- Wider screens: Back, title and details above the photos. --}}
     <div class="-order-1 flex flex-col gap-1.5 max-md:hidden">
-        <a href="{{ $backUrl }}" class="inline-flex min-h-[44px] items-center gap-1.5 self-start text-sm font-semibold text-teal-700 hover:text-teal-900">
+        @if ($available)
+        <livewire:kupanga.report-listing :unit="$unit" :key="'report-'.$unit->id" />
+    @endif
+
+    <a href="{{ $backUrl }}" class="inline-flex min-h-[44px] items-center gap-1.5 self-start text-sm font-semibold text-teal-700 hover:text-teal-900">
             <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
             {{ __('marketplace.back_to_results') }}
         </a>
@@ -215,7 +227,23 @@
                     </div>
                 @endforeach
 
-                @if ($available)
+                @if ($available && $ownerHouse)
+                    <div class="flex flex-col gap-2.5">
+                        <p class="text-[15px] text-slate-600">{{ __('kupanga.contact_owner_intro') }}</p>
+                        @if ($call)
+                            <a href="{{ $call }}" rel="nofollow" class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 text-base font-extrabold text-white hover:bg-teal-800">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+                                {{ __('kupanga.call_owner') }}
+                            </a>
+                        @endif
+                        @if ($whatsapp)
+                            <a href="{{ $whatsapp }}" target="_blank" rel="noopener nofollow" class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border border-slate-900 px-5 text-base font-bold hover:bg-slate-50">
+                                <x-cms.whatsapp-icon class="h-5 w-5" />
+                                {{ __('kupanga.whatsapp_owner') }}
+                            </a>
+                        @endif
+                    </div>
+                @elseif ($available)
                     <livewire:public.request-booking :unit="$unit" :key="'request-'.$unit->id" />
                 @else
                     <p class="rounded-xl bg-slate-100 px-4 py-3 text-[15px] font-semibold">{{ __('Not available right now') }}</p>
@@ -272,9 +300,17 @@
                     <x-cms.whatsapp-icon class="h-[22px] w-[22px]" />
                 </a>
             @endif
-            <button type="button" @click="sheet = true" class="inline-flex min-h-[50px] shrink-0 cursor-pointer items-center rounded-xl bg-teal-700 px-6 text-base font-extrabold text-white hover:bg-teal-800">
-                {{ $unit->takesShortStays() ? __('Book') : __('marketplace.enquire') }}
-            </button>
+            @if ($ownerHouse)
+                @if ($call)
+                    <a href="{{ $call }}" rel="nofollow" class="inline-flex min-h-[50px] shrink-0 items-center rounded-xl bg-teal-700 px-6 text-base font-extrabold text-white hover:bg-teal-800">
+                        {{ __('kupanga.call_owner') }}
+                    </a>
+                @endif
+            @else
+                <button type="button" @click="sheet = true" class="inline-flex min-h-[50px] shrink-0 cursor-pointer items-center rounded-xl bg-teal-700 px-6 text-base font-extrabold text-white hover:bg-teal-800">
+                    {{ $unit->takesShortStays() ? __('Book') : __('marketplace.enquire') }}
+                </button>
+            @endif
         </div>
     @endif
 </div>

@@ -77,4 +77,23 @@ return [
     'status_rejected' => 'Haijaidhinishwa',
     'sms_approved' => 'Kupanga Tanzania: nyumba yako (:house) sasa inaonekana kwa wapangaji. :url',
     'sms_rejected' => 'Kupanga Tanzania: nyumba yako (:house) haijaidhinishwa: :reason. Irekebishe kwenye Nyumba zangu na uhifadhi ili ikaguliwe tena.',
+
+    // Room page: contact the owner, report a house
+    'contact_owner_intro' => 'Ongea na mwenye nyumba moja kwa moja. Hakuna dalali, hakuna ada ya kuona nyumba.',
+    'call_owner' => 'Mpigie mwenye nyumba',
+    'whatsapp_owner' => 'WhatsApp mwenye nyumba',
+    'report_link' => 'Ripoti nyumba hii',
+    'report_question' => 'Kuna tatizo gani?',
+    'report_reason_fake' => 'Inaonekana ni ya uongo au picha si za nyumba hii',
+    'report_reason_broker' => 'Ni dalali, si mwenye nyumba',
+    'report_reason_rented' => 'Imeshapangishwa',
+    'report_reason_other' => 'Jambo jingine',
+    'report_note' => 'Tueleze zaidi (si lazima)',
+    'report_phone' => 'Namba yako, kama tunaweza kukupigia (si lazima)',
+    'report_send' => 'Tuma ripoti',
+    'report_thanks' => 'Asante. Timu yetu itaikagua nyumba hii.',
+    'report_pick_reason' => 'Chagua tatizo.',
+    'report_say_more' => 'Tueleze tatizo ni nini.',
+    'report_too_many' => 'Ripoti nyingi mno kutoka kifaa hiki. Jaribu tena baadaye.',
+    'taps' => 'Simu :calls · WhatsApp :whatsapp',
 ];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Kupanga\ContactOwnerController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\Operator\OpenRequestController;
 use App\Http\Controllers\Operator\OperatorActivationController;
@@ -30,6 +31,11 @@ if ($kupanga !== null) {
         Route::get('browse/{tenant}/{unit}', Room::class)
             ->middleware([InitializeTenancyByPath::class, EnsureTenantActive::class])
             ->name('marketplace.room');
+
+        // Kupanga owners' houses: counted Call / WhatsApp taps.
+        Route::get('browse/{tenant}/{unit}/contact/{channel}', ContactOwnerController::class)
+            ->middleware([InitializeTenancyByPath::class, EnsureTenantActive::class, 'throttle:60,1'])
+            ->name('marketplace.contact');
     });
 }
 
@@ -63,6 +69,11 @@ if ($kupanga !== null) {
     Route::get('browse/{tenant}/{unit}', Room::class)
         ->middleware([InitializeTenancyByPath::class, EnsureTenantActive::class])
         ->name('marketplace.room');
+
+    // Kupanga owners' houses: counted Call / WhatsApp taps.
+    Route::get('browse/{tenant}/{unit}/contact/{channel}', ContactOwnerController::class)
+        ->middleware([InitializeTenancyByPath::class, EnsureTenantActive::class, 'throttle:60,1'])
+        ->name('marketplace.contact');
 }
 
 // Kupanga Tanzania "List your house": an owner signs up with their phone and
