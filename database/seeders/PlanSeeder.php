@@ -95,6 +95,20 @@ class PlanSeeder extends Seeder
             ],
         ];
 
+        // Free plan for owners who sign up on Kupanga Tanzania to list a few
+        // houses (listing only). Not on the pricing page.
+        $plans[] = [
+            'name' => 'Listing',
+            'slug' => Plan::LISTING_SLUG,
+            'price_tzs' => 0,
+            'billing_period' => 'monthly',
+            'max_properties' => 3,
+            'max_units' => 3,
+            'max_operators' => 1,
+            'features' => ['marketplace_listing'],
+            'is_public' => false,
+        ];
+
         foreach ($plans as $plan) {
             Plan::updateOrCreate(['slug' => $plan['slug']], $plan);
         }

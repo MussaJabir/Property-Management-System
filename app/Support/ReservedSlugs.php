@@ -23,6 +23,8 @@ final class ReservedSlugs
         'browse', 'listings', 'listing', 'nyumba', 'stays', 'post', 'search',
         'api', 'app', 'portal', 'login', 'logout', 'register', 'signup', 'pricing',
         'about', 'contact', 'help', 'support', 'terms', 'blog', 'news', 'www', 'pms', 'bjp',
+        // Kupanga Tanzania
+        'kupanga', 'list-your-house', 'tangaza',
     ];
 
     public static function isReserved(string $slug): bool

@@ -7,6 +7,7 @@ use App\Http\Controllers\Portal\LocaleController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\Sms\NextSmsCallbackController;
 use App\Http\Middleware\EnsureTenantActive;
+use App\Livewire\Kupanga\ListYourHouse;
 use App\Livewire\Marketplace\Browse;
 use App\Livewire\Marketplace\Room;
 use App\Models\Plan;
@@ -63,6 +64,12 @@ if ($kupanga !== null) {
         ->middleware([InitializeTenancyByPath::class, EnsureTenantActive::class])
         ->name('marketplace.room');
 }
+
+// Kupanga Tanzania "List your house": an owner signs up with their phone and
+// gets a free workspace. On the main site, where their dashboard lives.
+Route::get('list-your-house', ListYourHouse::class)
+    ->middleware('throttle:60,1')
+    ->name('kupanga.list');
 
 // Short link in the SMS alert for a new request: opens it in the dashboard.
 Route::get('r/{code}', OpenRequestController::class)

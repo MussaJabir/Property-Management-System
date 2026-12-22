@@ -46,6 +46,9 @@ class Plan extends Model
         'whatsapp_notifications',
     ];
 
+    /** The free plan for owners who sign up on Kupanga Tanzania to list houses. */
+    public const LISTING_SLUG = 'listing';
+
     protected $fillable = [
         'name',
         'slug',
