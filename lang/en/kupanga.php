@@ -70,4 +70,11 @@ return [
     'type_shop' => 'Shop',
     'type_business_frame' => 'Business frame',
     'type_office' => 'Office',
+
+    // Review
+    'status_live' => 'Live on Kupanga',
+    'status_pending' => 'Waiting for review',
+    'status_rejected' => 'Not approved',
+    'sms_approved' => 'Kupanga Tanzania: your house (:house) is now live for renters. :url',
+    'sms_rejected' => 'Kupanga Tanzania: your house (:house) was not approved: :reason. Fix it in My houses and save to send it again.',
 ];

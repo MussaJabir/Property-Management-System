@@ -49,7 +49,10 @@ class EditMyHouse extends EditRecord
                 $changes['code'] = HousePlace::nextCode($property, (string) $data['type']);
             }
 
-            $record->update($changes);
+            $record->fill($changes);
+            // Any change is looked at again before the public sees it.
+            $record->forceFill(['review_status' => Unit::REVIEW_PENDING, 'review_note' => null, 'reviewed_at' => null]);
+            $record->save();
 
             return $record;
         });
