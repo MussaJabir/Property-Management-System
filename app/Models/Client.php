@@ -30,10 +30,17 @@ use Throwable;
  * @property Carbon|null $limits_waived_until
  * @property int $sms_extra_credits
  * @property bool $is_demo
+ * @property string $source
  */
 class Client extends BaseTenant implements TenantWithDatabase
 {
     use HasDatabase, HasDomains, SoftDeletes;
+
+    /** Set up by BJP (admin panel or command). */
+    public const SOURCE_MANUAL = 'manual';
+
+    /** An owner who signed up on Kupanga Tanzania to list a house. */
+    public const SOURCE_KUPANGA = 'kupanga';
 
     public $incrementing = false;
 
@@ -78,6 +85,7 @@ class Client extends BaseTenant implements TenantWithDatabase
             'sms_extra_credits',
             'settings',
             'is_demo',
+            'source',
         ];
     }
 

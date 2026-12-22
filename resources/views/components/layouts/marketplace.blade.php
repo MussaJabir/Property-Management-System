@@ -1,7 +1,6 @@
 @props(['title' => null, 'description' => null, 'image' => null, 'url' => null, 'phoneHeader' => true])
 
 @php
-    $whatsapp = 'https://wa.me/'.config('services.bjp.whatsapp').'?text='.rawurlencode(__('marketplace.cta_whatsapp_text'));
     $pageTitle = ($title ?? __('marketplace.title')).' · '.\App\Support\Kupanga::NAME;
     $shareTitle = ($title ?? __('marketplace.headline')).' · '.\App\Support\Kupanga::NAME;
     $shareDescription = $description ?: __('marketplace.meta_description');
@@ -77,7 +76,7 @@
                     <button type="submit" name="locale" value="sw" class="cursor-pointer text-slate-700 hover:text-slate-900">Kiswahili</button>
                 @endif
             </form>
-            <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-teal-300 px-3 py-2.5 text-[13px] text-teal-800 sm:px-3.5 sm:text-sm hover:bg-teal-50 sm:border-transparent sm:bg-teal-700 sm:text-white sm:hover:bg-teal-800">{{ __('marketplace.list_property') }}</a>
+            <a href="{{ \App\Support\Kupanga::mainUrl('list-your-house') }}" class="whitespace-nowrap rounded-full border border-teal-300 px-3 py-2.5 text-[13px] text-teal-800 sm:px-3.5 sm:text-sm hover:bg-teal-50 sm:border-transparent sm:bg-teal-700 sm:text-white sm:hover:bg-teal-800">{{ __('marketplace.list_property') }}</a>
         </nav>
     </div>
 </header>
