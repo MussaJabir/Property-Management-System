@@ -173,7 +173,8 @@ class OwnerSignup
                     'locale' => 'sw',
                     'must_change_password' => false,
                 ]);
-                $user->forceFill(['phone_verified_at' => now()])->save();
+                // No PMS tour: their dashboard is just "My houses".
+                $user->forceFill(['phone_verified_at' => now(), 'onboarding_completed_at' => now()])->save();
                 $user->assignRole('owner');
             } finally {
                 $registrar->setPermissionsTeamId($previousTeam);
