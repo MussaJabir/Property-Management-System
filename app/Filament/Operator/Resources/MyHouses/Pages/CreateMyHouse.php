@@ -23,7 +23,7 @@ class CreateMyHouse extends CreateRecord
             $property = HousePlace::propertyFor($data);
             $type = (string) $data['type'];
 
-            return Unit::create([
+            $unit = Unit::create([
                 ...Arr::except($data, HousePlace::FIELDS),
                 'property_id' => $property->id,
                 'code' => HousePlace::nextCode($property, $type),
@@ -33,6 +33,11 @@ class CreateMyHouse extends CreateRecord
                 'billing_cycle' => Unit::BILLING_MONTHLY,
                 'on_marketplace' => true,
             ]);
+
+            // Nothing goes public before BJP staff have looked at it.
+            $unit->forceFill(['review_status' => Unit::REVIEW_PENDING])->save();
+
+            return $unit;
         });
     }
 

@@ -36,6 +36,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $floor
  * @property-read Building|null $building
  * @property string $rental_mode
+ * @property string|null $review_status Kupanga review: pending, approved, rejected (null = not reviewed)
+ * @property string|null $review_note
+ * @property Carbon|null $reviewed_at
  * @property int|null $nightly_rate
  * @property bool $on_marketplace
  * @property Carbon|null $featured_until
@@ -78,6 +81,13 @@ class Unit extends Model implements HasMedia
     public const RENTAL_SHORT_STAY = 'short_stay';
 
     public const RENTAL_BOTH = 'both';
+
+    /** Kupanga review: waiting for BJP staff before going public. */
+    public const REVIEW_PENDING = 'pending';
+
+    public const REVIEW_APPROVED = 'approved';
+
+    public const REVIEW_REJECTED = 'rejected';
 
     public const BILLING_MONTHLY = 'monthly';
 
@@ -145,6 +155,7 @@ class Unit extends Model implements HasMedia
             'amenities' => 'array',
             'on_marketplace' => 'boolean',
             'featured_until' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -410,6 +421,11 @@ class Unit extends Model implements HasMedia
      */
     public function scopeListedPublicly(Builder $query): Builder
     {
+        // A house waiting for Kupanga review, or turned down, stays private.
+        $query->where(fn (Builder $q) => $q
+            ->whereNull($query->qualifyColumn('review_status'))
+            ->orWhere($query->qualifyColumn('review_status'), self::REVIEW_APPROVED));
+
         return $query->where(fn (Builder $q) => $q
             ->where('status', self::STATUS_VACANT)
             ->orWhere(fn (Builder $stay) => $stay

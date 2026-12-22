@@ -70,4 +70,11 @@ return [
     'type_shop' => 'Duka',
     'type_business_frame' => 'Fremu',
     'type_office' => 'Ofisi',
+
+    // Review
+    'status_live' => 'Inaonekana Kupanga',
+    'status_pending' => 'Inasubiri ukaguzi',
+    'status_rejected' => 'Haijaidhinishwa',
+    'sms_approved' => 'Kupanga Tanzania: nyumba yako (:house) sasa inaonekana kwa wapangaji. :url',
+    'sms_rejected' => 'Kupanga Tanzania: nyumba yako (:house) haijaidhinishwa: :reason. Irekebishe kwenye Nyumba zangu na uhifadhi ili ikaguliwe tena.',
 ];

@@ -185,8 +185,14 @@ class MyHouseResource extends Resource
                 TextColumn::make('status')
                     ->label(__('kupanga.status'))
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === Unit::STATUS_VACANT ? __('kupanga.status_available') : __('kupanga.status_rented'))
-                    ->color(fn (string $state): string => $state === Unit::STATUS_VACANT ? 'success' : 'gray'),
+                    ->formatStateUsing(fn (Unit $record): string => __('kupanga.status_'.self::publicState($record)))
+                    ->color(fn (Unit $record): string => match (self::publicState($record)) {
+                        'live' => 'success',
+                        'pending' => 'warning',
+                        'rejected' => 'danger',
+                        default => 'gray',
+                    })
+                    ->description(fn (Unit $record): ?string => $record->review_status === Unit::REVIEW_REJECTED ? $record->review_note : null),
             ])
             ->recordActions([
                 EditAction::make(),
@@ -203,6 +209,17 @@ class MyHouseResource extends Resource
             ])
             ->emptyStateHeading(__('kupanga.empty_heading'))
             ->emptyStateDescription(__('kupanga.empty_body'));
+    }
+
+    /** What the owner should know about a house: pending, rejected, rented or live. */
+    public static function publicState(Unit $unit): string
+    {
+        return match (true) {
+            $unit->review_status === Unit::REVIEW_PENDING => 'pending',
+            $unit->review_status === Unit::REVIEW_REJECTED => 'rejected',
+            $unit->status !== Unit::STATUS_VACANT => 'rented',
+            default => 'live',
+        };
     }
 
     public static function getPages(): array
