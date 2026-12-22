@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CloseAdminOnMainSite;
 use App\Http\Middleware\InitializeTenancyByUser;
+use App\Http\Middleware\KeepKupangaHostToHouseSearch;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // With the super-admin panel on its own host, /admin elsewhere is a 404.
         $middleware->prepend(CloseAdminOnMainSite::class);
+
+        // The Kupanga host serves house search only; the rest goes to the main site.
+        $middleware->prepend(KeepKupangaHostToHouseSearch::class);
 
         $middleware->web(append: [
             SetLocale::class,

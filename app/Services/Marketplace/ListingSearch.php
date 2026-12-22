@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\Plan;
 use App\Models\SystemSetting;
 use App\Models\Unit;
+use App\Support\Kupanga;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -91,6 +92,14 @@ final class ListingSearch
         return $query->paginate($perPage);
     }
 
+    /** Whether demo workspaces' rooms are left out of house search. */
+    public static function demoHidden(): bool
+    {
+        // Hidden by default once Kupanga Tanzania is live: the public sees
+        // real houses only. The admin switch can still show them.
+        return (bool) SystemSetting::value(self::HIDE_DEMO_SETTING, Kupanga::enabled());
+    }
+
     /**
      * Every listed unit, before any visitor filter.
      *
@@ -98,7 +107,7 @@ final class ListingSearch
      */
     public function listed(): Builder
     {
-        $hideDemo = (bool) SystemSetting::value(self::HIDE_DEMO_SETTING, false);
+        $hideDemo = self::demoHidden();
 
         $clients = Client::query()
             ->where(function (Builder $q) use ($hideDemo): void {

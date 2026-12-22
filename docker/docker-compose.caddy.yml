@@ -19,6 +19,7 @@ services:
       ACME_EMAIL: ${ACME_EMAIL}
       PMS_DOMAIN: ${PMS_DOMAIN:-pms.bjptechnologies.co.tz}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:-console.bjptechnologies.co.tz}
+      KUPANGA_DOMAIN: ${KUPANGA_DOMAIN:-kupanga.bjptechnologies.co.tz}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

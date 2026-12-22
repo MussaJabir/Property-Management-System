@@ -164,6 +164,14 @@ The super-admin panel runs on its own host so its login is not on the client sit
 2. Server `.env`: `ADMIN_DOMAIN=console.bjptechnologies.co.tz`.
 3. Restart the stack (`docker compose -f docker-compose.production.yml -f docker-compose.caddy.yml up -d`): Caddy gets the certificate, the panel moves to the root of that host, and `/admin` on the main site returns 404.
 
+### Kupanga Tanzania host
+
+House search (Kupanga Tanzania) runs on its own host; the old `/browse` links forward there:
+
+1. DNS (cPanel Zone Editor, duhosting.tz): an `A` record `kupanga` → the server IP (2.31.90.61), TTL 300, like `console`.
+2. Server `.env`: `KUPANGA_DOMAIN=kupanga.bjptechnologies.co.tz`.
+3. Restart the stack and re-cache config and routes (`config:cache`, `route:cache`). House search opens at the root of that host, in Swahili first, with demo houses hidden (the Admin → Marketplace switch can still show them).
+
 ## Daily ops
 
 **Deploy a new version:** push to `main`, then trigger the workflow.

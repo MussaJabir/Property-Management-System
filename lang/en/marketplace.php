@@ -1,12 +1,12 @@
 <?php
 
-// PMS marketplace (/browse). Keep in sync with lang/sw/marketplace.php.
+// Kupanga Tanzania house search (/browse, or its own host). Keep in sync with lang/sw/marketplace.php.
 
 return [
     'title' => 'Find a room or house to rent',
     'meta_description' => 'Rooms, houses and business frames to rent across Tanzania, straight from the landlords. No broker fees.',
     'headline' => 'Ona nyumba bila kulipa dalali',
-    'intro' => 'Rooms, houses and business frames from landlords on PMS. Contact the owner directly. No broker fees.',
+    'intro' => 'Rooms, houses and business frames straight from the owners. Contact the owner directly. No broker fees.',
     'find_a_place' => 'Find a place',
     'for_landlords' => 'For landlords',
     'list_property' => 'List your property',
@@ -33,19 +33,19 @@ return [
     'count_in' => ':count place in :area|:count places in :area',
     'featured' => 'Featured',
     'demo' => 'Demo',
-    'demo_note' => 'Demo listing, not available to book. It shows how a room looks on PMS.',
+    'demo_note' => 'Demo listing, not available to book. It shows how a room looks on Kupanga Tanzania.',
     'listed_by' => 'Listed by :name',
     'view_room' => 'View room',
     'share' => 'Share on WhatsApp',
-    'share_text' => ':title, :price. See it on PMS: :url',
+    'share_text' => ':title, :price. See it on Kupanga Tanzania: :url',
     'popular_areas' => 'Popular areas',
     'empty_title' => 'No places match yet',
     'empty_body' => 'Try another area or remove a filter. New rooms are added as landlords list them.',
     'cta_title' => 'Have rooms, houses or frames to let?',
     'cta_body' => 'Manage rent, guests and payments with PMS. Your vacant rooms show here for renters, at no extra cost on any paid plan.',
     'cta_button' => 'Talk to us on WhatsApp',
-    'cta_whatsapp_text' => 'Hello BJP Technologies, I would like to list my property on PMS.',
-    'footer' => 'A BJP Technologies product · Dar es Salaam',
+    'cta_whatsapp_text' => 'Hello BJP Technologies, I would like to list my property on Kupanga Tanzania.',
+    'footer' => 'Kupanga Tanzania by BJP Technologies (T) Limited · Dar es Salaam',
     'reviews' => ':score out of 5 from :count reviews',
 
     // Room page (/browse/{client}/{room}).
@@ -65,7 +65,7 @@ return [
     'more_near' => 'More places in :area',
     'more_places' => 'More places',
     'see_all_in' => 'See all in :area',
-    'room_whatsapp_text' => 'Hello, I found :room on PMS. Is it free?',
+    'room_whatsapp_text' => 'Hello, I found :room on Kupanga Tanzania. Is it free?',
     'places_by' => 'Places by :name',
     'show_everyone' => 'Show places from every landlord',
     'landlord_login' => 'Landlord login',
